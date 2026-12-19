@@ -12,7 +12,8 @@
     "migrate:down": "tsx src/cli.ts down",
     "migrate:status": "tsx src/cli.ts status",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed": "tsx src/seed/cli.ts"
   },
   "dependencies": {
     "@pos/config": "workspace:^",

@@ -96,7 +96,7 @@ Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, f
 | T4 | `packages/contracts`: UUIDv7 IDs, role levels and permission codes from doc 20, problem+json errors, base Zod schemas | `m1/t4-contracts` | Merged | 22 (IDs 5, permissions 8 incl. docs-vs-code check, errors 3, schemas 5, roles 1) |
 | T5 | `packages/db`: SQL migration runner (up/down, checksums, one transaction per migration); migration 0001 tenancy, identity, roles with levels, audit log (append-only), config versions (immutable) **with RLS enabled and forced on every tenant table from this first migration**; Drizzle schema with a drift test | `m1/t5-db-schema` | Merged | 12 (runner 5, foundation rules 5, drift 2) |
 | T6 | Application connection (pos_app: no superuser, no RLS bypass), tenant and branch scope helper, isolation suite that proves RLS on every tenant table automatically | `m1/t6-rls-isolation` | Merged | 16 isolation tests (discovers every tenant table; fails if one lacks RLS or a fixture) |
-| T7 | Seed: sample tenant (Nugegoda branch, Group 1–4 staff and roles, settings version with doc 15 example values) plus a second tenant for isolation; `pnpm db:seed` | `m1/t7-seed` | To do | — |
+| T7 | Seed: sample tenant (Nugegoda branch, Group 1–4 staff and roles, settings version with doc 15 example values) plus a second tenant for isolation; `pnpm db:seed` | `m1/t7-seed` | Merged | 8 (seed 7 incl. per-tenant visibility, register vs doc 15 1) |
 
 Pull requests: this repository has no GitHub remote yet, so each task is a local branch merged into `main` with a merge commit after `pnpm run ci` passes (doc 22 §1.1 item 2). The GitHub Actions workflow is in the repository and runs the same steps once a remote is added.
 
