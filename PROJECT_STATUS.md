@@ -1,0 +1,112 @@
+# Project status
+
+Restaurant POS and management platform for Sri Lanka · Last updated **2026-12-20** · Updated by: planning and design sessions
+
+> **Update rule.** This file is updated at every approved milestone (doc 22 §1) and at every phase approval. Each update changes "Now", the milestone table, the counts and the open items, and adds one line to the history at the bottom. Doc 13 stays authoritative for decisions; this file only points to them.
+
+## Now
+| | |
+|---|---|
+| **Phase** | 3 · Build R1: **M1 · Repo and foundations, in progress** |
+| **Waiting on** | Nothing; M1 is presented for approval when its tasks are done |
+| **Next** | M2 · Sign-in, roles and approvals, after M1 is approved |
+| **Working agreement** | Doc 22 §1.1 (DEC-094): task list per milestone, one branch and PR per task with its own tests, no merge without CI green, test-first for money/pricing/line-state/sync, screenshots in each report, the product owner marks milestones done |
+
+## Phases
+| Phase | Status | Reference |
+|---|---|---|
+| 1 · Research and planning | Approved | docs 01–12 |
+| 1b · Decision and scope review | Approved | docs 13, 14 |
+| 2 · UI/UX design | Complete; all groups approved | doc 10, canvases below |
+| 2b · Design-to-development package | Approved (DEC-092–095) | docs 16–22, this file |
+| 3–5 · Build R1 and pilot | **In progress** (M1) | doc 22 milestones M1–M14 |
+| 6 · R2 back office and accounting | Not started | doc 11, doc 14 |
+| 7 · R3 commercial | Not started | doc 11, doc 14 |
+
+## Approved designs
+| Group | Boards | Status | Decisions | Canvas |
+|---|---|---|---|---|
+| 1 · Cashier POS | 22 | Approved | DEC-056–064, 091 | https://claude.ai/artifact/Avk2WXETwNr1zSqMQo3YEJ |
+| 2 · Kitchen | 15 | Approved (rev 2) | DEC-065–073 | https://claude.ai/artifact/GUkgCGd5azLw6frNRu5oni |
+| 3 · Restaurant operations | 12 | Approved (rev 2) | DEC-074–084 | https://claude.ai/artifact/TFnXbxP9rPc9Tg3jtna2LV |
+| 4 · Back office | 11 + sidebar | Approved with fixes | DEC-085–091 | https://claude.ai/artifact/BU7aeVDGHZBhdDgWavqUgk |
+
+Six R1 screens are not drawn and get a one-page wireframe in the milestone that needs them (doc 16 §4): manager menu, devices, sign-in, riders and zones, discount presets, money settings.
+
+## Build milestones (doc 22)
+| M | Name | Status | Tests | Approved on |
+|---|---|---|---|---|
+| M1 | Repo and foundations | **In progress** | — | — |
+| M2 | Sign-in, roles and approvals | Not started | — | — |
+| M3 | Branch hub, sync, pairing, printing (walking skeleton) | Not started | — | — |
+| M4 | Menu, prices and pricing engine | Not started | — | — |
+| M5 | Counter orders, payments, discounts | Not started | — | — |
+| M6 | Kitchen screens | Not started | — | — |
+| M7 | Shift close and manager menu | Not started | — | — |
+| M8 | Dine-in, table check, split bill | Not started | — | — |
+| M9 | Pickups and phone orders | Not started | — | — |
+| M10 | Delivery, riders, platform orders | Not started | — | — |
+| M11 | Day close and backups | Not started | — | — |
+| M12 | Back office reports and admin | Not started | — | — |
+| M13 | Offline, recovery drills, release readiness (R1 gate) | Not started | — | — |
+| M14 | Pilot | Not started | — | — |
+
+## Decisions
+- DEC-001 to DEC-095: decided (see doc 13 for status of each; most Approved, some Verify or Deferred).
+- Latest: DEC-092 package approved; DEC-093 single-manager carry-over; DEC-094 build working agreement; DEC-095 nothing bought or hosted until there is a client.
+
+## Open items
+**External verifications** (doc 13 §C), with the milestone they block:
+| ID | What | Who | Blocks |
+|---|---|---|---|
+| V-1 | VAT rate, registration rules, rounding | Tax adviser | Before M14 (M4 uses example config) |
+| V-2 | Tax invoice specification | Tax adviser | R2 (formal tax invoice gated) |
+| V-3 | SSCL base for restaurants | Tax adviser | Before M14 |
+| V-4 | Service charge treatment | Accountant / legal | Before M14 |
+| V-5, V-6 | Revenue recognition, fiscal year, retention | Accountant | R2 |
+| V-7 | PDPA obligations | Legal | Before M14 (customer data) |
+| V-8 | QuickBooks API details | Intuit sandbox | R3 |
+| V-9 | PickMe / Uber Eats API access | Vendors | Future (R1 enters orders by hand) |
+| V-10 | LAN certificates for PWAs | Technical PoC | R2 waiter and rider apps |
+| V-11 | Cloud region and data residency | Business | Before M14 (M1–M13 run locally, DEC-095) |
+| V-12 | Meal price allocation | Accountant | Before M14 (M4 builds DEC-061 as proposed, DEC-095) |
+| V-13 | Sinhala and Tamil wording on the customer screen | Native speakers | Before M14 |
+| V-14 | Recovering rider shortages from pay | Employment law / HR | Before M14 (policy only; system records) |
+| V-15 | VAT/SSCL on platform-funded promotions | Tax adviser | Before M14 |
+
+**Settings to confirm:** every example value in doc 15 (S-01 to S-83) must be confirmed by the product owner before M14. None confirmed yet.
+
+**No client yet (DEC-095):** nothing is bought or hosted until there is one.
+- **Printing:** development and demos use the virtual printer (80 mm PDF/PNG files, drawer kick logged) behind one printer interface. Printer model, UPS and backup medium are chosen with the client, before M13; real-printer tests are in M13/M14.
+- **Hosting:** everything runs on the development PC (Docker Postgres, hub, back office on localhost). Cloud region (V-11) before M14.
+- **Accountant and tax items** (V-1, V-3, V-4, V-12, V-15): before M14.
+
+**Blockers now:** none. **Blockers before M13:** a client, and with them the printer model, UPS and backup medium. **Blockers before M14:** cloud region, accountant and tax answers, confirmed doc 15 settings, V-7, V-13, V-14.
+
+**Single-manager carry-over (DEC-093):** when no second manager is on duty, a manager may carry an item over alone; it is flagged, the owner is notified, and it stays on Needs attention until reviewed (built in M11).
+
+## M1 · Repo and foundations: task list
+Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, first database migrations with RLS from migration 1, tenant and branch isolation harness, seed data. M1 has no user-facing screens, so its report has no board screenshots (Playwright is added in M2 with the first screen, B-12 sign-in).
+
+| Task | Delivers | Branch | Status | Tests |
+|---|---|---|---|---|
+| T1 | Repository: git, pnpm workspaces + Turborepo, strict TypeScript, ESLint + Prettier, Vitest, `pnpm ci` script, GitHub Actions workflow, setup README | `m1/t1-repo-scaffold` | To do | — |
+| T2 | Local environment: Docker Postgres 17, `.env.example`, `pnpm setup`, `pnpm db:up/down/reset`; `apps/api` (NestJS) and `apps/hub` (dev mode, SQLite WAL) skeletons with health endpoints | `m1/t2-local-env` | To do | — |
+| T3 | `packages/domain` money (test-first): integer minor units, LKR formatting, rounding modes, rates, proportional split with a named remainder line | `m1/t3-domain-money` | To do | — |
+| T4 | `packages/contracts`: UUIDv7 IDs, role levels and permission codes from doc 20, problem+json errors, base Zod schemas | `m1/t4-contracts` | To do | — |
+| T5 | `packages/db`: SQL migration runner (up/down); migration 0001 tenancy, identity, roles with levels, audit log (append-only), config versions (immutable); Drizzle schema with a drift test | `m1/t5-db-schema` | To do | — |
+| T6 | RLS on every tenant table (forced, app role without bypass), tenant and branch scope helper, isolation suite that covers every tenant table automatically | `m1/t6-rls-isolation` | To do | — |
+| T7 | Seed: sample tenant (Nugegoda branch, Group 1–4 staff and roles, settings version with doc 15 example values) plus a second tenant for isolation; `pnpm db:seed` | `m1/t7-seed` | To do | — |
+
+Pull requests: this repository has no GitHub remote yet, so each task is a local branch merged into `main` with a merge commit after `pnpm ci` passes (doc 22 §1.1 item 2). The GitHub Actions workflow is in the repository and runs the same steps once a remote is added.
+
+## Where things are
+- Planning and design docs: `docs/` (index in `docs/README.md`).
+- Design canvases: links above (private to the owner's claude.ai account).
+- Code: this folder is the repository (`apps/`, `packages/`, `docs/`); layout per doc 04 §13.
+
+## History
+| Date | Change |
+|---|---|
+| 2026-12-20 | Package approved (DEC-092) with DEC-093–095. Open items and blockers updated (no client: virtual printer, local hosting, accountant items before M14). M1 task list posted; M1 started. |
+| 2026-12-20 | File created. Phase 2 complete (Groups 3 rev 2 and 4 approved; DEC-091 approver rule and DEC-087 role limits added). Design-to-development package docs 16–22 presented for approval. |
