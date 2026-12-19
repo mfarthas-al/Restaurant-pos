@@ -1,0 +1,10 @@
+{
+  "name": "@pos/tooling",
+  "private": true,
+  "type": "module",
+  "description": "Repository checks: every workspace package follows the shared conventions.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

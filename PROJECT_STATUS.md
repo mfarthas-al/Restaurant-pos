@@ -90,7 +90,7 @@ Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, f
 
 | Task | Delivers | Branch | Status | Tests |
 |---|---|---|---|---|
-| T1 | Repository: git, pnpm workspaces + Turborepo, strict TypeScript, ESLint + Prettier, Vitest, `pnpm ci` script, GitHub Actions workflow, setup README | `m1/t1-repo-scaffold` | To do | — |
+| T1 | Repository: git, pnpm workspaces + Turborepo, strict TypeScript, ESLint + Prettier, Vitest, `pnpm run ci` script, GitHub Actions workflow, setup README | `m1/t1-repo-scaffold` | Merged | 5 repo-convention tests |
 | T2 | Local environment: Docker Postgres 17, `.env.example`, `pnpm setup`, `pnpm db:up/down/reset`; `apps/api` (NestJS) and `apps/hub` (dev mode, SQLite WAL) skeletons with health endpoints | `m1/t2-local-env` | To do | — |
 | T3 | `packages/domain` money (test-first): integer minor units, LKR formatting, rounding modes, rates, proportional split with a named remainder line | `m1/t3-domain-money` | To do | — |
 | T4 | `packages/contracts`: UUIDv7 IDs, role levels and permission codes from doc 20, problem+json errors, base Zod schemas | `m1/t4-contracts` | To do | — |
@@ -98,7 +98,7 @@ Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, f
 | T6 | RLS on every tenant table (forced, app role without bypass), tenant and branch scope helper, isolation suite that covers every tenant table automatically | `m1/t6-rls-isolation` | To do | — |
 | T7 | Seed: sample tenant (Nugegoda branch, Group 1–4 staff and roles, settings version with doc 15 example values) plus a second tenant for isolation; `pnpm db:seed` | `m1/t7-seed` | To do | — |
 
-Pull requests: this repository has no GitHub remote yet, so each task is a local branch merged into `main` with a merge commit after `pnpm ci` passes (doc 22 §1.1 item 2). The GitHub Actions workflow is in the repository and runs the same steps once a remote is added.
+Pull requests: this repository has no GitHub remote yet, so each task is a local branch merged into `main` with a merge commit after `pnpm run ci` passes (doc 22 §1.1 item 2). The GitHub Actions workflow is in the repository and runs the same steps once a remote is added.
 
 ## Where things are
 - Planning and design docs: `docs/` (index in `docs/README.md`).
