@@ -91,7 +91,7 @@ Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, f
 | Task | Delivers | Branch | Status | Tests |
 |---|---|---|---|---|
 | T1 | Repository: git, pnpm workspaces + Turborepo, strict TypeScript, ESLint + Prettier, Vitest, `pnpm run ci` script, GitHub Actions workflow, setup README | `m1/t1-repo-scaffold` | Merged | 5 repo-convention tests |
-| T2 | Local environment: Docker Postgres 17, `.env.example`, `pnpm setup`, `pnpm db:up/down/reset`; `apps/api` (NestJS) and `apps/hub` (dev mode, SQLite WAL) skeletons with health endpoints | `m1/t2-local-env` | To do | — |
+| T2 | Local environment: Docker Postgres 17, `.env.example`, `pnpm setup`, `pnpm db:up/down/reset`; `apps/api` (NestJS) and `apps/hub` (dev mode, SQLite WAL) skeletons with health endpoints | `m1/t2-local-env` | Merged | 9 (config 4, API health 2, hub 3) |
 | T3 | `packages/domain` money (test-first): integer minor units, LKR formatting, rounding modes, rates, proportional split with a named remainder line | `m1/t3-domain-money` | To do | — |
 | T4 | `packages/contracts`: UUIDv7 IDs, role levels and permission codes from doc 20, problem+json errors, base Zod schemas | `m1/t4-contracts` | To do | — |
 | T5 | `packages/db`: SQL migration runner (up/down); migration 0001 tenancy, identity, roles with levels, audit log (append-only), config versions (immutable); Drizzle schema with a drift test | `m1/t5-db-schema` | To do | — |
