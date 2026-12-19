@@ -88,6 +88,8 @@ importers:
 
   packages/config: {}
 
+  packages/domain: {}
+
   tooling: {}
 
 packages:
