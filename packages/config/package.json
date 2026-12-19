@@ -1,0 +1,13 @@
+{
+  "name": "@pos/config",
+  "private": true,
+  "type": "module",
+  "description": "Loads local development settings from the repository's .env file (DEC-095: local only).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

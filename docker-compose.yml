@@ -1,0 +1,22 @@
+# Local development database (DEC-095: everything runs on the development PC).
+# Host port 54320 avoids clashing with any Postgres already installed on 5432.
+services:
+  postgres:
+    image: postgres:17
+    container_name: pos-postgres
+    environment:
+      POSTGRES_USER: pos_admin
+      POSTGRES_PASSWORD: pos_admin_dev
+      POSTGRES_DB: pos
+    ports:
+      - '54320:5432'
+    volumes:
+      - pos-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pos_admin -d pos']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pos-pgdata:
