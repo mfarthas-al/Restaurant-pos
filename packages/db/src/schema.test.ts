@@ -18,7 +18,7 @@ describe('Drizzle schema matches the migrated database (drift check)', () => {
     ).rows;
   });
   afterAll(async () => {
-    await db.drop();
+    await db?.drop();
   });
 
   const tables: PgTable[] = (Object.values(schema) as unknown[]).filter(
