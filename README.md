@@ -1,0 +1,37 @@
+# Restaurant POS and management platform
+
+Commercial restaurant POS for Sri Lanka: branch hub (offline-first), POS till, kitchen screens and a cloud back office.
+
+- Planning and design: [`docs/README.md`](docs/README.md) (decisions in `docs/13-decision-log.md`)
+- Progress and current milestone: [`PROJECT_STATUS.md`](PROJECT_STATUS.md)
+- Milestones and working agreement: [`docs/22-implementation-milestones.md`](docs/22-implementation-milestones.md)
+
+## Requirements
+
+- Node.js 22 or later (`.nvmrc`), pnpm 9 (`corepack enable` installs the pinned version)
+- Docker Desktop (for the local Postgres)
+
+## Everyday commands
+
+| Command          | What it does                                                  |
+| ---------------- | ------------------------------------------------------------- |
+| `pnpm install`   | Install dependencies                                          |
+| `pnpm run ci`    | Everything CI runs: lint, format check, type check, all tests |
+| `pnpm test`      | All tests                                                     |
+| `pnpm typecheck` | Type check every package                                      |
+| `pnpm format`    | Format the code                                               |
+
+Note: use `pnpm run ci`, not `pnpm ci` (pnpm reserves `ci` as a built-in command).
+
+## Layout
+
+```
+apps/       runnable applications (cloud API, branch hub; later POS, kitchen, back office)
+packages/   shared libraries (contracts, domain, db; later ui, printing, i18n)
+tooling/    repository checks
+docs/       planning, design and decision documents
+```
+
+## Working agreement
+
+One branch per task (`m<milestone>/t<n>-<name>`), each with its own tests, merged into `main` only when `pnpm run ci` passes. See doc 22 §1.1.

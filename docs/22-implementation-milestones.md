@@ -13,7 +13,7 @@ Status: **approved** (DEC-092, with DEC-093–095) · Detailed plan for Phases 3
 
 ### 1.1 Working agreement (DEC-094)
 1. **Each milestone starts with a task list in `PROJECT_STATUS.md`** (task ID, what it delivers, branch, status, tests).
-2. **One branch and one pull request per task**, named `m<milestone>/<task-id>-<short-name>` (e.g. `m1/t3-db-tenancy`), each with its own tests. **No merge without CI green.** Until the repository has a GitHub remote, the "pull request" is the branch plus a written summary in `PROJECT_STATUS.md`, and "CI green" means `pnpm ci` (the same steps as the GitHub Actions workflow) passing before the branch is merged into `main` with a merge commit.
+2. **One branch and one pull request per task**, named `m<milestone>/<task-id>-<short-name>` (e.g. `m1/t3-db-tenancy`), each with its own tests. **No merge without CI green.** Until the repository has a GitHub remote, the "pull request" is the branch plus a written summary in `PROJECT_STATUS.md`, and "CI green" means `pnpm run ci` (the same steps as the GitHub Actions workflow) passing before the branch is merged into `main` with a merge commit.
 3. **Test-first** for pricing, money, line-state and sync logic: the failing test is committed before or with the code that makes it pass, never after.
 4. **Each milestone report** has Playwright screenshots of the built screens next to the matching design boards, the test counts per suite, and a list of anything not done or done differently.
 5. **A milestone is done only when the product owner approves it** after running its manual check. Until then it stays "Presented for approval" in `PROJECT_STATUS.md`.

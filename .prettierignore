@@ -1,0 +1,6 @@
+docs/
+PROJECT_STATUS.md
+pnpm-lock.yaml
+**/dist/
+**/coverage/
+**/migrations/*.sql
