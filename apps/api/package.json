@@ -1,0 +1,26 @@
+{
+  "name": "@pos/api",
+  "private": true,
+  "type": "module",
+  "description": "Cloud API (NestJS modular monolith): master data, back office, reports, sync (DEC-006).",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nestjs/common": "^11",
+    "@nestjs/core": "^11",
+    "@nestjs/platform-express": "^11",
+    "@pos/config": "workspace:^",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16"
+  }
+}
