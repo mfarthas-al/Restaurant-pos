@@ -23,7 +23,9 @@
     "hub:dev": "pnpm --filter @pos/hub dev",
     "db:migrate": "pnpm --filter @pos/db migrate",
     "db:migrate:down": "pnpm --filter @pos/db migrate:down",
-    "db:status": "pnpm --filter @pos/db migrate:status"
+    "db:status": "pnpm --filter @pos/db migrate:status",
+    "db:seed": "pnpm --filter @pos/db seed",
+    "db:isolation-check": "docker exec -i -e PGPASSWORD=pos_app_dev pos-postgres psql -h localhost -U pos_app -d pos -q -f - < scripts/isolation-check.sql"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

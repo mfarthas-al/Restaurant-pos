@@ -23,17 +23,20 @@ pnpm run bootstrap
 
 ## Everyday commands
 
-| Command                      | What it does                                                  |
-| ---------------------------- | ------------------------------------------------------------- |
-| `pnpm install`               | Install dependencies                                          |
-| `pnpm run ci`                | Everything CI runs: lint, format check, type check, all tests |
-| `pnpm test`                  | All tests                                                     |
-| `pnpm typecheck`             | Type check every package                                      |
-| `pnpm format`                | Format the code                                               |
-| `pnpm run api:dev`           | Cloud API on http://127.0.0.1:3000/v1/health                  |
-| `pnpm run hub:dev`           | Branch hub (dev mode) on http://127.0.0.1:8080/v1/health      |
-| `pnpm run db:up` / `db:down` | Start or stop the local Postgres                              |
-| `pnpm run db:reset`          | Delete the local database and start it empty                  |
+| Command                             | What it does                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `pnpm install`                      | Install dependencies                                                           |
+| `pnpm run ci`                       | Everything CI runs: lint, format check, type check, all tests                  |
+| `pnpm test`                         | All tests                                                                      |
+| `pnpm typecheck`                    | Type check every package                                                       |
+| `pnpm format`                       | Format the code                                                                |
+| `pnpm run api:dev`                  | Cloud API on http://127.0.0.1:3000/v1/health                                   |
+| `pnpm run hub:dev`                  | Branch hub (dev mode) on http://127.0.0.1:8080/v1/health                       |
+| `pnpm run db:up` / `db:down`        | Start or stop the local Postgres                                               |
+| `pnpm run db:reset`                 | Delete the local database and start it empty                                   |
+| `pnpm run db:migrate` / `db:status` | Apply migrations / show which are applied                                      |
+| `pnpm run db:seed`                  | Load the sample data (Demo QSR · Nugegoda and a second tenant); safe to repeat |
+| `pnpm run db:isolation-check`       | Show what the application role can see per tenant (M1 manual check)            |
 
 Note: use `pnpm run ci`, not `pnpm ci` (pnpm reserves `ci` as a built-in command).
 
