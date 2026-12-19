@@ -56,7 +56,7 @@ Waiter, Delivery manager, Rider, Inventory manager and Accountant templates from
 | Single-manager carry-over (no other manager on duty) | `business_day.carry_over.single` | — | — | Do (flagged, owner notified) | Do (flagged) |
 | Mark a single-manager carry-over reviewed | `carry_over.review` | — | — | — | Do |
 | Enter card machine totals | `business_day.card_totals` | — | Do | Do | Do |
-| **Kitchen screen:** tap done, bump, answer void/cancel, recall with reason, Packing confirm and Mark ready | `kds.*` | device | device | device | device |
+| **Kitchen screen:** tap done, bump, answer void/cancel, recall with reason, Packing confirm and Mark ready | `kds.use` | device | device | device | device |
 | **Customer display:** show numbers | `display.view` | device | device | device | device |
 
 Notes. "Ask · Approve" on a manager row means: when that manager is the **requester** they need another manager; when someone else asks, they can approve. A carry-over is always asked by the person closing the day (branch manager or owner) and approved by a different user at shift manager level or above. **Exception (DEC-093):** if no second manager is on duty, the closing manager confirms that and approves the carry-over with their own PIN. It is recorded as a **single-manager carry-over**, the owner is notified, and it stays on Needs attention until an owner reviews it. No other action has this exception.

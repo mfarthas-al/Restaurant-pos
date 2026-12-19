@@ -24,7 +24,7 @@ Status: design-to-development package (DEC-092) · Screen IDs from doc 16 · Hub
 | `/delivery/new` | P-15 | `order.create` | Returning caller; new caller goes to `/phone/new` |
 | `/phone/new` | P-22 | `order.create` | Continues to `/order/:orderId` |
 | `/platform/new` | P-23 | `order.create` | |
-| `/cash?kind=paid_out\|safe_drop\|pay_in` | P-16 | `drawer.move` | Approval over limits |
+| `/cash?kind=paid_out\|safe_drop\|pay_in` | P-16 | `drawer.paid_out`, `drawer.safe_drop` or `drawer.pay_in` (by kind) | Approval over limits and always for a safe drop |
 | `/shift/close` | P-17 step 1 (riders) | `shift.close.own` | `/shift/close/count` step 2, `/shift/close/report` step 3 |
 | `/dine-in?view=tents\|tables` | P-18 | `order.view` | |
 | `/table/:tableId` | P-19 | `order.create` | Opens the table's current order |

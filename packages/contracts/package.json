@@ -1,0 +1,16 @@
+{
+  "name": "@pos/contracts",
+  "private": true,
+  "type": "module",
+  "description": "Shared contracts: IDs, permission codes and role grants (doc 20), problem+json errors (doc 09), base Zod schemas.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
