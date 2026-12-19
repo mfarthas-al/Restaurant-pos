@@ -20,7 +20,10 @@
     "db:down": "docker compose down",
     "db:reset": "docker compose down -v && docker compose up -d --wait postgres",
     "api:dev": "pnpm --filter @pos/api dev",
-    "hub:dev": "pnpm --filter @pos/hub dev"
+    "hub:dev": "pnpm --filter @pos/hub dev",
+    "db:migrate": "pnpm --filter @pos/db migrate",
+    "db:migrate:down": "pnpm --filter @pos/db migrate:down",
+    "db:status": "pnpm --filter @pos/db migrate:status"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
