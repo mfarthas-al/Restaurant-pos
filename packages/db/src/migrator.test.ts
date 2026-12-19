@@ -23,7 +23,7 @@ describe('migration runner', () => {
     db = await createTestDatabase({ migrate: false });
   });
   afterAll(async () => {
-    await db.drop();
+    await db?.drop();
   });
 
   it('every migration has an up and a down file', () => {
@@ -118,7 +118,7 @@ describe('0001 foundation rules', () => {
     ]);
   });
   afterAll(async () => {
-    await db.drop();
+    await db?.drop();
   });
 
   it('audit log rows can never be changed, deleted or truncated', async () => {

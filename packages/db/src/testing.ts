@@ -30,7 +30,13 @@ export async function createTestDatabase(
   const root = new pg.Client({ connectionString: serverUrl });
   await root.connect();
   try {
-    await ensureAppRole(root, appPassword);
+    // Test files run in parallel; roles are shared by the whole server, so one at a time.
+    await root.query('select pg_advisory_lock(727274002)');
+    try {
+      await ensureAppRole(root, appPassword);
+    } finally {
+      await root.query('select pg_advisory_unlock(727274002)');
+    }
     await root.query(`create database ${name}`);
   } finally {
     await root.end();
