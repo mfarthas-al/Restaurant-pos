@@ -1,0 +1,27 @@
+{
+  "name": "@pos/db",
+  "private": true,
+  "type": "module",
+  "description": "Cloud database: SQL migrations (up/down), RLS policies, Drizzle schema, test database helpers (doc 05, doc 21).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "migrate": "tsx src/cli.ts up",
+    "migrate:down": "tsx src/cli.ts down",
+    "migrate:status": "tsx src/cli.ts status",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@pos/config": "workspace:^",
+    "@pos/contracts": "workspace:^",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.16"
+  }
+}

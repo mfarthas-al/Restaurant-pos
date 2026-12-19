@@ -1,8 +1,13 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
-    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
     "typecheck": {},
-    "test": { "env": ["DATABASE_URL", "DATABASE_ADMIN_URL", "PGHOST", "PGPORT"] }
+    "test": {
+      "env": ["DATABASE_URL", "DATABASE_ADMIN_URL", "POS_APP_DB_PASSWORD"]
+    }
   }
 }
