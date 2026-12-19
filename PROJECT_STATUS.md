@@ -7,8 +7,8 @@ Restaurant POS and management platform for Sri Lanka · Last updated **2026-12-2
 ## Now
 | | |
 |---|---|
-| **Phase** | 3 · Build R1: **M1 · Repo and foundations, in progress** |
-| **Waiting on** | Nothing; M1 is presented for approval when its tasks are done |
+| **Phase** | 3 · Build R1: **M1 · Repo and foundations, presented for approval** |
+| **Waiting on** | Product owner: run the M1 manual check below and approve (DEC-094) |
 | **Next** | M2 · Sign-in, roles and approvals, after M1 is approved |
 | **Working agreement** | Doc 22 §1.1 (DEC-094): task list per milestone, one branch and PR per task with its own tests, no merge without CI green, test-first for money/pricing/line-state/sync, screenshots in each report, the product owner marks milestones done |
 
@@ -36,7 +36,7 @@ Six R1 screens are not drawn and get a one-page wireframe in the milestone that 
 ## Build milestones (doc 22)
 | M | Name | Status | Tests | Approved on |
 |---|---|---|---|---|
-| M1 | Repo and foundations | **In progress** | — | — |
+| M1 | Repo and foundations | **Presented for approval** | 111 passing | — |
 | M2 | Sign-in, roles and approvals | Not started | — | — |
 | M3 | Branch hub, sync, pairing, printing (walking skeleton) | Not started | — | — |
 | M4 | Menu, prices and pricing engine | Not started | — | — |
@@ -100,6 +100,45 @@ Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, f
 
 Pull requests: this repository has no GitHub remote yet, so each task is a local branch merged into `main` with a merge commit after `pnpm run ci` passes (doc 22 §1.1 item 2). The GitHub Actions workflow is in the repository and runs the same steps once a remote is added.
 
+### M1 report (2026-12-20)
+**Built:** all seven tasks above, each on its own branch, merged into `main` only after `pnpm run ci` passed.
+
+**Tests: 111 passing** (`pnpm run ci`: lint, format check, type check, tests)
+| Package | Tests | What they prove |
+|---|---|---|
+| `@pos/db` | 36 | migrations up/down/up, checksum guard, failed migration rolls back fully, append-only audit log and immutable config versions, role levels, no cross-tenant references, Drizzle matches the database, **RLS isolation suite (16)**, seed (8) |
+| `@pos/tooling` | 23 | every package follows the workspace conventions |
+| `@pos/contracts` | 22 | UUIDv7 order and format, doc 20 grant matrix rules, docs 18/20 and code agree on permission codes, problem+json |
+| `@pos/domain` | 21 | money (written first): LKR format/parse, rounding modes, exact rates, DEC-061 meal split (973.08 / 380.77 / 296.15), equal split |
+| `@pos/config` | 4 | .env loading |
+| `@pos/hub` | 3 | SQLite WAL + full sync, data kept across restart, health endpoint |
+| `@pos/api` | 2 | health endpoint up and degraded |
+
+**Clean setup:** fresh clone → install → bootstrap → CI green in 25 s on this PC (Postgres image and package cache already present; a new PC adds a few minutes of downloads). Target was under 30 minutes.
+
+**Screenshots:** none. M1 has no user screens; Playwright arrives in M2 with B-12 sign-in.
+
+**Not done, or done differently**
+- **No GitHub remote yet**, so there are no pull requests on GitHub. Each task is a local branch merged with a merge commit after `pnpm run ci` passed (doc 22 §1.1 item 2). The GitHub Actions workflow is committed but has **not run on GitHub yet**. When you add a remote, push `main` and the `m1/*` branches.
+- **Test databases:** each test file creates a throwaway database on the local Docker Postgres (CI uses a Postgres service) instead of Testcontainers (doc 04). Same isolation, faster, one less moving part.
+- **RLS is in migration 0001** (T5) rather than a later migration, so no table ever exists without it; T6 delivered the restricted app connection, scope helper and isolation suite.
+- **Hub HTTP** is a plain Node server for the dev-mode health check; the hub framework is chosen in M3 with the real hub API.
+- **better-sqlite3**'s install script is skipped: the package ships a ready Windows binary, so no C++ compiler is needed.
+- **TypeScript 6.0** is pinned: the lint tooling does not support TypeScript 7 yet.
+- **Sample users have no PINs or passwords** yet; those come with sign-in in M2.
+- **Doc fixes found while building:** doc 18 named a permission `drawer.move` that doc 20 does not have (now paid-out / safe drop / pay-in); doc 20 `kds.*` is now `kds.use`. A test now keeps docs 18 and 20 in step with the code.
+- `pnpm ci` is a reserved pnpm command, so the CI script is `pnpm run ci`.
+- `docs.zip` in the project folder is left as it was and ignored by git.
+
+### M1 manual check (doc 22)
+In PowerShell, in this folder, with Docker Desktop running:
+1. `pnpm install`
+2. `pnpm run bootstrap`: ends with "Ready" (creates `.env`, starts Postgres on port 54320, migrates, seeds; safe to repeat).
+3. `pnpm run ci`: ends without errors; the test lines add up to 111 passed.
+4. `pnpm run db:isolation-check`: shows (1) 0 people with no tenant chosen, (2) the seven Demo QSR staff and 0 rows from the other tenant, (3) only "Other Owner" for the other tenant.
+5. Optional: `pnpm run api:dev` and open http://127.0.0.1:3000/v1/health (`"database":"up"`); `pnpm run hub:dev` and open http://127.0.0.1:8080/v1/health (`"journalMode":"wal"`). Stop each with Ctrl+C.
+6. Optional: `git log --oneline --graph` shows one branch per task merged into `main`.
+
 ## Where things are
 - Planning and design docs: `docs/` (index in `docs/README.md`).
 - Design canvases: links above (private to the owner's claude.ai account).
@@ -108,5 +147,6 @@ Pull requests: this repository has no GitHub remote yet, so each task is a local
 ## History
 | Date | Change |
 |---|---|
+| 2026-12-20 | M1 built (T1–T7 merged, 111 tests passing) and presented for approval. |
 | 2026-12-20 | Package approved (DEC-092) with DEC-093–095. Open items and blockers updated (no client: virtual printer, local hosting, accountant items before M14). M1 task list posted; M1 started. |
 | 2026-12-20 | File created. Phase 2 complete (Groups 3 rev 2 and 4 approved; DEC-091 approver rule and DEC-087 role limits added). Design-to-development package docs 16–22 presented for approval. |
