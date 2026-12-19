@@ -11,15 +11,29 @@ Commercial restaurant POS for Sri Lanka: branch hub (offline-first), POS till, k
 - Node.js 22 or later (`.nvmrc`), pnpm 9 (`corepack enable` installs the pinned version)
 - Docker Desktop (for the local Postgres)
 
+## First-time setup
+
+```powershell
+corepack enable
+pnpm install
+pnpm run bootstrap
+```
+
+`bootstrap` creates `.env` from `.env.example`, starts the local Postgres in Docker (port 54320), then runs the migrations and the seed. It is safe to run again.
+
 ## Everyday commands
 
-| Command          | What it does                                                  |
-| ---------------- | ------------------------------------------------------------- |
-| `pnpm install`   | Install dependencies                                          |
-| `pnpm run ci`    | Everything CI runs: lint, format check, type check, all tests |
-| `pnpm test`      | All tests                                                     |
-| `pnpm typecheck` | Type check every package                                      |
-| `pnpm format`    | Format the code                                               |
+| Command                      | What it does                                                  |
+| ---------------------------- | ------------------------------------------------------------- |
+| `pnpm install`               | Install dependencies                                          |
+| `pnpm run ci`                | Everything CI runs: lint, format check, type check, all tests |
+| `pnpm test`                  | All tests                                                     |
+| `pnpm typecheck`             | Type check every package                                      |
+| `pnpm format`                | Format the code                                               |
+| `pnpm run api:dev`           | Cloud API on http://127.0.0.1:3000/v1/health                  |
+| `pnpm run hub:dev`           | Branch hub (dev mode) on http://127.0.0.1:8080/v1/health      |
+| `pnpm run db:up` / `db:down` | Start or stop the local Postgres                              |
+| `pnpm run db:reset`          | Delete the local database and start it empty                  |
 
 Note: use `pnpm run ci`, not `pnpm ci` (pnpm reserves `ci` as a built-in command).
 
