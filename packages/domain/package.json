@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "description": "Pure domain logic shared by the cloud, the hub and the UIs: money, pricing, line states (DEC-025). No I/O.",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"

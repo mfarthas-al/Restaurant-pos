@@ -121,7 +121,9 @@ describe('roundToStep', () => {
 describe('allocate (proportional split; one named line takes the remainder)', () => {
   it('matches the DEC-061 meal example exactly', () => {
     // Crispy Chicken Meal Rs 1,650: burger 1,150 (main), fries 450, iced tea 350 standalone
-    expect(allocate(165000, [115000, 45000, 35000], { remainderTo: 0 })).toEqual([97308, 38077, 29615]);
+    expect(allocate(165000, [115000, 45000, 35000], { remainderTo: 0 })).toEqual([
+      97308, 38077, 29615,
+    ]);
   });
 
   it('always adds up to the total exactly', () => {
