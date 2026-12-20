@@ -21,6 +21,12 @@ const makeIds = () => ({
   roleB: uuidv7(),
   userA: uuidv7(),
   userB: uuidv7(),
+  userA2: uuidv7(),
+  userB2: uuidv7(),
+  sessA: uuidv7(),
+  sessB: uuidv7(),
+  apprA: uuidv7(),
+  apprB: uuidv7(),
 });
 
 type Spec = {
@@ -36,6 +42,12 @@ type Spec = {
 };
 
 const tenantOf = (ids: Ids, t: 'A' | 'B') => (t === 'A' ? ids.tA : ids.tB);
+
+const pick = (ids: Ids, t: 'A' | 'B') =>
+  t === 'A'
+    ? { tenant: ids.tA, user: ids.userA, user2: ids.userA2, sess: ids.sessA, appr: ids.apprA }
+    : { tenant: ids.tB, user: ids.userB, user2: ids.userB2, sess: ids.sessB, appr: ids.apprB };
+const hex64 = () => (uuidv7() + uuidv7()).replace(/-/g, '').slice(0, 64);
 
 const SPECS: Record<string, Spec> = {
   tenant: {
@@ -104,6 +116,61 @@ const SPECS: Record<string, Spec> = {
       [uuidv7(), tenantOf(ids, t)],
     ],
   },
+  auth_session: {
+    tenantCol: 'tenant_id',
+    branchScoped: false,
+    insert: (ids, t) => [
+      `insert into auth_session (id, tenant_id, user_id, token_hash, stage, expires_at)
+       values ($1, $2, $3, $4, 'active', now() + interval '1 hour')`,
+      [uuidv7(), pick(ids, t).tenant, pick(ids, t).user, hex64()],
+    ],
+  },
+  one_time_code: {
+    tenantCol: 'tenant_id',
+    branchScoped: false,
+    insert: (ids, t) => [
+      `insert into one_time_code (id, tenant_id, user_id, session_id, purpose, code_hash, expires_at)
+       values ($1, $2, $3, $4, 'sign_in', $5, now() + interval '10 minutes')`,
+      [uuidv7(), pick(ids, t).tenant, pick(ids, t).user, pick(ids, t).sess, hex64()],
+    ],
+  },
+  password_reset: {
+    tenantCol: 'tenant_id',
+    branchScoped: false,
+    insert: (ids, t) => [
+      `insert into password_reset (id, tenant_id, user_id, token_hash, expires_at)
+       values ($1, $2, $3, $4, now() + interval '1 hour')`,
+      [uuidv7(), pick(ids, t).tenant, pick(ids, t).user, hex64()],
+    ],
+  },
+  approval: {
+    tenantCol: 'tenant_id',
+    branchScoped: true,
+    appendOnly: true,
+    insert: (ids, t) => [
+      `insert into approval (id, tenant_id, action, target_type, requested_by, approved_by)
+       values ($1, $2, 'order.view', 'test', $3, $4)`,
+      [uuidv7(), pick(ids, t).tenant, pick(ids, t).user, pick(ids, t).user2],
+    ],
+  },
+  override_token: {
+    tenantCol: 'tenant_id',
+    branchScoped: false,
+    insert: (ids, t) => [
+      `insert into override_token (id, tenant_id, approval_id, token_hash, action, target_hash, requested_by, expires_at)
+       values ($1, $2, $3, $4, 'order.view', 'target', $5, now() + interval '60 seconds')`,
+      [uuidv7(), pick(ids, t).tenant, pick(ids, t).appr, hex64(), pick(ids, t).user],
+    ],
+  },
+  account_recovery: {
+    tenantCol: 'tenant_id',
+    branchScoped: false,
+    readOnly: true,
+    insert: (ids, t) => [
+      `insert into account_recovery (id, tenant_id, user_id) values ($1, $2, $3)`,
+      [uuidv7(), pick(ids, t).tenant, pick(ids, t).user],
+    ],
+  },
   config_version: {
     tenantCol: 'tenant_id',
     branchScoped: true,
@@ -139,9 +206,23 @@ async function seedFixtures(db: TestDb, ids: Ids): Promise<void> {
     [ids.tA, ids.roleA, ids.tB, ids.roleB],
   );
   await q(
-    `insert into app_user (id, tenant_id, display_name) values ($1, $2, 'User A'), ($3, $4, 'User B')`,
-    [ids.userA, ids.tA, ids.userB, ids.tB],
+    `insert into app_user (id, tenant_id, display_name) values ($1, $2, 'User A'), ($3, $4, 'User B'),
+       ($5, $2, 'User A2'), ($6, $4, 'User B2')`,
+    [ids.userA, ids.tA, ids.userB, ids.tB, ids.userA2, ids.userB2],
   );
+  // Auth tables (0002): one row per tenant, inserted the way the API writes them.
+  for (const t of ['A', 'B'] as const) {
+    const p = pick(ids, t);
+    await q(
+      `insert into auth_session (id, tenant_id, user_id, token_hash, stage, expires_at)
+       values ($1, $2, $3, $4, 'active', now() + interval '1 hour')`,
+      [p.sess, p.tenant, p.user, hex64()],
+    );
+    for (const table of ['one_time_code', 'password_reset', 'account_recovery'] as const) {
+      const [sql, params] = SPECS[table]!.insert(ids, t);
+      await q(sql, params);
+    }
+  }
   // Branch-scoped tables: A has a row in A1, a row in A2 and a tenant-wide row; B has one row.
   for (const [tenant, branch] of [
     [ids.tA, ids.bA1],
@@ -164,6 +245,17 @@ async function seedFixtures(db: TestDb, ids: Ids): Promise<void> {
        values ($1, $2, $3, 'settings', $4, 1, now(), '{}')`,
       [uuidv7(), tenant, branch, uuidv7()],
     );
+    const p = pick(ids, tenant === ids.tA ? 'A' : 'B');
+    const approvalId = branch === null || tenant === ids.tB ? p.appr : uuidv7();
+    await q(
+      `insert into approval (id, tenant_id, branch_id, action, target_type, requested_by, approved_by)
+       values ($1, $2, $3, 'order.view', 'test', $4, $5)`,
+      [approvalId, tenant, branch, p.user, p.user2],
+    );
+  }
+  for (const t of ['A', 'B'] as const) {
+    const [sql, params] = SPECS.override_token!.insert(ids, t);
+    await q(sql, params);
   }
 }
 

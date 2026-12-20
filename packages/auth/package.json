@@ -1,0 +1,16 @@
+{
+  "name": "@pos/auth",
+  "private": true,
+  "type": "module",
+  "description": "Server-side auth building blocks: Argon2id hashing for passwords and PINs, PIN rules, lockout, one-time codes, session tokens, dev mailbox (DEC-019, DEC-087, DEC-095).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2"
+  }
+}
