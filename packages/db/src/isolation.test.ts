@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { uuidv7 } from '@pos/contracts';
+import { appRoleProblems, assertSafeAppRole } from './role-check';
 import { withScope, type Scope } from './scope';
 import { createTestDatabase, type TestDb } from './testing';
 
@@ -193,6 +194,56 @@ describe('tenant and branch isolation (RLS)', () => {
       `select current_user as user, rolsuper as super, rolbypassrls as bypass from pg_roles where rolname = current_user`,
     );
     expect(rows[0]).toEqual({ user: 'pos_app', super: false, bypass: false });
+  });
+
+  it('the application role passes the safety check; the admin role fails it', async () => {
+    const app = await db.app.connect();
+    const admin = await db.admin.connect();
+    try {
+      expect(await appRoleProblems(app)).toEqual([]);
+      expect((await appRoleProblems(admin)).join(' ')).toMatch(/superuser/);
+    } finally {
+      app.release();
+      admin.release();
+    }
+    await expect(assertSafeAppRole(db.appUrl)).resolves.toBeUndefined();
+    await expect(assertSafeAppRole(db.adminUrl)).rejects.toThrow(/Refusing to start/);
+  });
+
+  it('pos_app owns no tables: every table belongs to the migration (admin) role', async () => {
+    const { rows } = await db.admin.query<{ owner: string; n: number }>(
+      `select pg_get_userbyid(relowner) as owner, count(*)::int as n from pg_class
+       where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') group by 1`,
+    );
+    expect(rows.map((r) => r.owner)).not.toContain('pos_app');
+  });
+
+  it('pos_app cannot get around RLS by any known route', async () => {
+    const c = await db.app.connect();
+    try {
+      // 1. Turning row security off makes filtered queries fail instead of returning everything.
+      await c.query('begin');
+      await c.query('set local row_security = off');
+      await expect(c.query('select * from app_user')).rejects.toThrow(/row-level security/);
+      await c.query('rollback');
+      // 2. Only the table owner can disable or un-force RLS.
+      await expect(c.query('alter table app_user disable row level security')).rejects.toThrow(
+        /must be owner/,
+      );
+      await expect(c.query('alter table app_user no force row level security')).rejects.toThrow(
+        /must be owner/,
+      );
+      await expect(c.query('drop policy tenant_scope on app_user')).rejects.toThrow(
+        /must be owner/,
+      );
+      // 3. It cannot become another role.
+      await expect(c.query('set role pos_admin')).rejects.toThrow(/permission denied/);
+      // 4. It cannot create a role with more rights.
+      await expect(c.query(`create role escape bypassrls`)).rejects.toThrow(/permission denied/);
+    } finally {
+      await c.query('rollback').catch(() => undefined);
+      c.release();
+    }
   });
 
   it('every tenant table has RLS enabled and forced', async () => {

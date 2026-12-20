@@ -6,6 +6,18 @@ Status: design-to-development package (DEC-092) · Base: doc 05 conventions (UUI
 
 These changes are applied in the **first migrations** (there is no database yet); "change" means "different from doc 05".
 
+## 0. Database roles and row-level security (confirmed in M1, 2026-12-21)
+| Connection | Role | Rights | Checked by |
+|---|---|---|---|
+| Cloud API (`apps/api`, `DATABASE_URL`) | `pos_app` | Login only: **not a superuser, no BYPASSRLS, cannot create roles, member of no other role, owns no table**. Granted only the table rights it needs (append-only tables: select and insert) | The API runs `assertSafeAppRole` at start-up and **refuses to start** otherwise (`packages/db/src/role-check.ts`) |
+| Isolation and seed tests (`db.app`) | `pos_app` | Same role as the API | `isolation.test.ts` (19 tests) |
+| Migrations, seed, test set-up (`DATABASE_ADMIN_URL`) | `pos_admin` (local container superuser) | Owns every table; never used by a running app | — |
+| Branch hub (`apps/hub`) | — | Does not connect to Postgres: it keeps branch state in its own SQLite file (DEC-006) and reaches the cloud through the sync API from M3 | — |
+
+- **Every tenant table has RLS enabled and FORCED** from migration 0001. The isolation suite finds every table with a `tenant_id` column and fails if one lacks RLS, FORCE or an isolation fixture.
+- **Tests that fail if the app role could bypass RLS:** the role-safety check passes for `pos_app` and fails for the admin role; `pos_app` owns no table; with `row_security = off` a filtered query errors instead of returning other tenants' rows; `pos_app` cannot disable or un-force RLS, drop a policy, `SET ROLE` to the admin or create a role with BYPASSRLS.
+- When the cloud is hosted (M14), the same split applies: the migration role is separate from the application role, and the application role is created with the same restrictions.
+
 ## 1. Versioned configuration (DEC-055, DEC-085, DEC-086, DEC-090)
 | Change | Decision | Store |
 |---|---|---|

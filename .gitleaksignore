@@ -1,0 +1,3 @@
+# Findings reviewed by hand and confirmed not to be secrets. One fingerprint per line, with the reason.
+# docs/09-api-specification.md:54 is an example Idempotency-Key header (a made-up request ID, not a credential).
+4e28fcf9125a8cc7446b4bc409ee9f603f5efb04:docs/09-api-specification.md:generic-api-key:54
