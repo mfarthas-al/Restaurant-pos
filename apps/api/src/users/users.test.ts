@@ -125,9 +125,12 @@ describe('B-08 users and roles API (DEC-087)', () => {
           .post('/auth/login', { email: 'kumari@demo.pos.local', password: 'demo-only-password' })
       ).status,
     ).toBe(401);
-    expect((await dilan.post(`/users/${SEED.users.kumari}/reactivate`)).body.status).not.toBe(
-      'inactive',
-    );
+    const back = await dilan.post(`/users/${SEED.users.kumari}/reactivate`);
+    expect(back.body.status).toBe('new_pin'); // chooses a new PIN on the till (board B-08)
+    expect(back.body.recent.map((r: { action: string }) => r.action).slice(0, 2)).toEqual([
+      'user.reactivate',
+      'user.deactivate',
+    ]);
     kumari = await signIn(h, 'kumari');
   });
 
@@ -257,6 +260,12 @@ describe('B-08 users and roles API (DEC-087)', () => {
       'branch_manager',
       'owner',
     ]);
+    // limits come from the settings version (doc 15 example values), never from code
+    expect(r.body.limits).toEqual({
+      discountPct: { shift_manager: 20, branch_manager: 50, owner: 100 },
+      paidOutOverMinor: 200_000,
+      pinAttemptsBeforeLock: 5,
+    });
     const voidRow = r.body.permissions.find((p: { code: string }) => p.code === 'order.void');
     expect(voidRow.grants).toEqual({
       cashier: 'ask',

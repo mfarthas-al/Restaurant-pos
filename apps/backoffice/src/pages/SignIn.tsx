@@ -22,7 +22,7 @@ export function SignInPage() {
       const r = await api<LoginResponse>('POST', '/auth/login', { email, password });
       if (r.stage === 'mfa') {
         session.setEmailHint(r.emailHint);
-        await navigate({ to: '/sign-in/code' });
+        await navigate({ to: '/signin/code' });
       } else {
         session.set(r.me);
         await navigate({ to: '/' });
@@ -79,8 +79,8 @@ export function SignInPage() {
           fontSize: 14,
         }}
       >
-        <Link to="/forgot-password">Forgot password?</Link>
-        <Link to="/recovery">Lost access to your email?</Link>
+        <Link to="/signin/reset">Forgot password?</Link>
+        <Link to="/signin/recover">Lost access to your email?</Link>
       </div>
     </AuthCard>
   );

@@ -10,11 +10,19 @@ import {
   type GrantKind,
   type PermissionCode,
   type RoleCode,
+  type RoleMatrix,
+  type UserDetail,
   type UserRow,
   type UserStatus,
 } from '@pos/contracts';
 import { userActionDecision, type Manager, type ManagedUser, type UserAction } from '@pos/domain';
-import { withScope } from '@pos/db';
+import {
+  discountApprovalLimits,
+  paidOutApprovalOver,
+  pinAttemptLimit,
+  readSettings,
+  withScope,
+} from '@pos/db';
 import type pg from 'pg';
 import type { AuthContext } from '../auth/sessions';
 import { Sessions } from '../auth/sessions';
@@ -66,15 +74,7 @@ const asManaged = (u: UserDbRow): ManagedUser => ({
   branchId: u.branch_id,
 });
 
-export type RoleMatrix = {
-  roles: { code: RoleCode; label: string; level: number }[];
-  permissions: {
-    code: PermissionCode;
-    label: string;
-    enforcer: 'hub' | 'cloud';
-    grants: Partial<Record<RoleCode, GrantKind>>;
-  }[];
-};
+export type { UserDetail, RoleMatrix };
 
 /** Users and roles (B-08, DEC-087). Every change and every refusal is audited. */
 @Injectable()
@@ -131,7 +131,16 @@ export class UsersService {
       const byPerm = new Map<string, Partial<Record<RoleCode, GrantKind>>>();
       for (const g of grants.rows)
         byPerm.set(g.permission_code, { ...byPerm.get(g.permission_code), [g.role]: g.grant_kind });
+      const settings = await readSettings(c, {
+        branchId: ctx.branchIds === 'all' ? null : (ctx.branchIds[0] ?? null),
+        at: this.clock(),
+      });
       return {
+        limits: {
+          discountPct: discountApprovalLimits(settings) as Partial<Record<RoleCode, number>>,
+          paidOutOverMinor: paidOutApprovalOver(settings),
+          pinAttemptsBeforeLock: settings ? pinAttemptLimit(settings) : null,
+        },
         roles: roles.rows.map((r) => ({ code: r.code, label: r.name, level: r.level })),
         permissions: PERMISSION_CODES.map((code) => ({
           code,
@@ -146,7 +155,7 @@ export class UsersService {
   async create(
     ctx: AuthContext,
     input: { displayName: string; role: RoleCode; branchId: string | null; email?: string | null },
-  ): Promise<UserRow> {
+  ): Promise<UserDetail> {
     const now = this.clock();
     const branchId =
       input.role === 'owner'
@@ -220,16 +229,39 @@ export class UsersService {
     return this.get(ctx, out.id);
   }
 
-  async get(ctx: AuthContext, id: string): Promise<UserRow> {
+  async get(ctx: AuthContext, id: string): Promise<UserDetail> {
     return withScope(this.pool, { tenantId: ctx.tenantId }, async (c) => {
       const u = await this.load(c, id);
-      if (!u) throw new ApiError('NOT_FOUND');
-      return this.toRow(
+      if (!u || (u.id !== ctx.userId && !this.visible(ctx, u))) throw new ApiError('NOT_FOUND');
+      const row = this.toRow(
         ctx,
         u,
         await this.activeOwners(c),
         (await this.lastChanges(c, [id])).get(id) ?? null,
       );
+      const recent = await c.query<{
+        action: string;
+        occurred_at: Date;
+        by: string | null;
+        reason: string | null;
+      }>(
+        `select l.action, l.occurred_at, a.display_name as by, l.reason
+           from audit_log l left join app_user a on a.id = l.actor_user_id
+          where l.entity_type = 'app_user' and l.entity_id = $1
+            and (l.action like 'user.%' or l.action in ('auth.login', 'auth.password_changed'))
+            and l.action not like '%refused'
+          order by l.occurred_at desc, l.id desc limit 5`,
+        [id],
+      );
+      return {
+        ...row,
+        recent: recent.rows.map((r) => ({
+          action: r.action,
+          at: r.occurred_at.toISOString(),
+          by: r.by,
+          reason: r.reason,
+        })),
+      };
     });
   }
 
@@ -239,7 +271,7 @@ export class UsersService {
     id: string,
     action: 'reset_pin' | 'unlock' | 'deactivate' | 'reactivate',
     reason?: string,
-  ): Promise<UserRow> {
+  ): Promise<UserDetail> {
     const now = this.clock();
     const self = id === ctx.userId;
     const decisionAction: UserAction = self && action === 'reset_pin' ? 'reset_own_pin' : action;
@@ -279,9 +311,10 @@ export class UsersService {
           );
           await this.sessions.revokeAllFor(c, id);
           break;
-        case 'reactivate':
+        case 'reactivate': // back with a new PIN of their own choosing (board B-08)
           await c.query(
-            `update app_user set deactivated_at = null, updated_at = $2, version = version + 1 where id = $1`,
+            `update app_user set deactivated_at = null, pin_hash = null, pin_must_change = true, pin_failed_attempts = 0,
+               pin_locked_at = null, updated_at = $2, version = version + 1 where id = $1`,
             [id, now],
           );
           break;
@@ -310,7 +343,7 @@ export class UsersService {
     id: string,
     role: RoleCode,
     branchId?: string | null,
-  ): Promise<UserRow> {
+  ): Promise<UserDetail> {
     this.requireManage(ctx);
     const now = this.clock();
     const out = await withScope(this.pool, { tenantId: ctx.tenantId }, async (c) => {
@@ -404,7 +437,7 @@ export class UsersService {
       `select distinct on (l.entity_id) l.entity_id, l.action, l.occurred_at, u.display_name as by
          from audit_log l left join app_user u on u.id = l.actor_user_id
         where l.entity_type = 'app_user' and l.entity_id = any($1) and l.action like 'user.%' and l.action not like '%refused'
-        order by l.entity_id, l.occurred_at desc`,
+        order by l.entity_id, l.occurred_at desc, l.id desc`,
       [ids],
     );
     return new Map(
@@ -475,7 +508,7 @@ export class UsersService {
     await this.mailer.send({
       to: email,
       subject: 'Set your back-office password',
-      text: `You have a back-office account. Open this link within 24 hours to choose your password:\n\n${this.cfg.backofficeUrl}/reset-password#token=${token}`,
+      text: `You have a back-office account. Open this link within 24 hours to choose your password:\n\n${this.cfg.backofficeUrl}/signin/reset#token=${token}`,
     });
   }
 }

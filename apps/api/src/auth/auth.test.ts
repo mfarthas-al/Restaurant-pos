@@ -190,7 +190,7 @@ describe('B-12 back-office sign-in (DEC-087)', () => {
       const old = await signIn(h, 'kumari');
       const r = await h.client().post('/auth/password-reset', { email: KUMARI });
       expect(r.status).toBe(202);
-      const link = h.mail.last(KUMARI)?.text.match(/reset-password#token=([\w-]+)/)?.[1];
+      const link = h.mail.last(KUMARI)?.text.match(/\/signin\/reset#token=([\w-]+)/)?.[1];
       expect(link).toBeTruthy();
 
       expect(
@@ -237,7 +237,7 @@ describe('B-12 back-office sign-in (DEC-087)', () => {
 
     it('a link expires after an hour', async () => {
       await h.client().post('/auth/password-reset', { email: DILAN });
-      const token = h.mail.last(DILAN)?.text.match(/reset-password#token=([\w-]+)/)?.[1];
+      const token = h.mail.last(DILAN)?.text.match(/\/signin\/reset#token=([\w-]+)/)?.[1];
       h.clock.advance(61 * 60_000);
       expect(
         (

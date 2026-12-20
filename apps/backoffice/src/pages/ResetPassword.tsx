@@ -4,7 +4,7 @@ import { api, ApiProblem, fieldError } from '../api';
 import { AuthCard, ErrorAlert } from '../components/AuthCard';
 import { Field } from '../components/Field';
 
-/** The link from the email: /reset-password#token=… (the token never reaches server logs). */
+/** The link from the email: /signin/reset#token=… (the token never reaches server logs). */
 export function ResetPasswordPage() {
   const token = new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '';
   const [password, setPassword] = useState('');
@@ -32,7 +32,7 @@ export function ResetPasswordPage() {
         <div role="status" className="alert alert-ready">
           Your new password is set. You have been signed out everywhere else.
         </div>
-        <Link to="/sign-in">Sign in</Link>
+        <Link to="/signin">Sign in</Link>
       </AuthCard>
     );
   }

@@ -47,3 +47,10 @@ export function discountApprovalLimits(s: SettingsSnapshot | null): Record<strin
     ?.discountApprovalLimitPct;
   return v ?? {};
 }
+
+/** S-04: paid-outs above this amount (minor units) need a manager PIN; null when not set. */
+export function paidOutApprovalOver(s: SettingsSnapshot | null): number | null {
+  const v = (s?.values['S-04'] as { paidOutApprovalOverMinor?: unknown } | undefined)
+    ?.paidOutApprovalOverMinor;
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null;
+}

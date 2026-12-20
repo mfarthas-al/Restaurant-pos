@@ -61,6 +61,28 @@ export type UserRow = {
   lastChange: { action: string; at: string; by: string | null } | null;
 };
 
+export type UserDetail = UserRow & {
+  recent: { action: string; at: string; by: string | null; reason: string | null }[];
+};
+
+export type RoleMatrix = {
+  roles: { code: RoleCode; label: string; level: number }[];
+  permissions: {
+    code: PermissionCode;
+    label: string;
+    enforcer: 'hub' | 'cloud';
+    grants: Partial<Record<RoleCode, GrantKind>>;
+  }[]; /** Branch settings (doc 15) the screen shows in words; example values until confirmed. */
+  limits: {
+    /** S-01: manual discount limit per role, percent of the order. */
+    discountPct: Partial<Record<RoleCode, number>>;
+    /** S-04: paid-outs above this amount, in minor units (cents), need a manager PIN. */
+    paidOutOverMinor: number | null;
+    /** S-10: wrong PIN tries before the PIN locks. */
+    pinAttemptsBeforeLock: number | null;
+  };
+};
+
 export const CreateUserRequest = z.object({
   displayName: z.string().trim().min(1).max(80),
   role: RoleCodeSchema,

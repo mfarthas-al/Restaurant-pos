@@ -26,7 +26,7 @@ export function CodePage() {
       await navigate({ to: '/' });
     } catch (err) {
       if (err instanceof ApiProblem && err.code === 'UNAUTHENTICATED') {
-        await navigate({ to: '/sign-in' });
+        await navigate({ to: '/signin' });
         return;
       }
       setError(err instanceof ApiProblem ? err.message : 'Something went wrong');
@@ -93,7 +93,7 @@ export function CodePage() {
         <button className="btn-link" onClick={resend}>
           Send a new code
         </button>
-        <Link to="/sign-in">Use a different account</Link>
+        <Link to="/signin">Use a different account</Link>
       </div>
     </AuthCard>
   );

@@ -91,7 +91,7 @@ export function Shell({ children }: { children: ReactNode }) {
             style={{ alignSelf: 'flex-start' }}
             onClick={async () => {
               await session.signOut();
-              window.location.assign('/sign-in');
+              window.location.assign('/signin');
             }}
           >
             Sign out

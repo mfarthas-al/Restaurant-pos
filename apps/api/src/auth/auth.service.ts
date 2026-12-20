@@ -235,7 +235,7 @@ export class AuthService {
       await this.mailer.send({
         to: u.email,
         subject: 'Reset your back-office password',
-        text: `Open this link within ${RESET_LINK_MINUTES} minutes to choose a new password:\n\n${this.cfg.backofficeUrl}/reset-password#token=${token}\n\nIf you did not ask for this, ignore this email. Your password stays the same.`,
+        text: `Open this link within ${RESET_LINK_MINUTES} minutes to choose a new password:\n\n${this.cfg.backofficeUrl}/signin/reset#token=${token}\n\nIf you did not ask for this, ignore this email. Your password stays the same.`,
       });
     });
   }
