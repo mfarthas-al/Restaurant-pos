@@ -1,9 +1,16 @@
 name: CI
 
 on:
-  pull_request:
+  # Every pushed branch is checked, so a pull request always shows the checks for its latest commit
+  # (GitHub can be slow to prepare the pull request merge preview that pull_request runs need).
   push:
-    branches: [main]
+    branches: ['**']
+  pull_request:
+
+# One run per branch or pull request at a time; a newer push cancels the older run.
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
