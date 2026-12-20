@@ -2,6 +2,8 @@ import { Module, type DynamicModule, type Provider } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import type { Mailer } from '@pos/auth';
 import type pg from 'pg';
+import { ApprovalsController } from './approvals/approvals.controller';
+import { ApprovalsService } from './approvals/approvals.service';
 import { AuthController } from './auth/auth.controller';
 import { AuthService } from './auth/auth.service';
 import { Sessions } from './auth/sessions';
@@ -26,10 +28,11 @@ export class ApiModule {
       LoginThrottle,
       AuthService,
       UsersService,
+      ApprovalsService,
     ];
     return {
       module: ApiModule,
-      controllers: [AuthController, UsersController],
+      controllers: [AuthController, UsersController, ApprovalsController],
       providers: [...providers, { provide: APP_FILTER, useClass: ProblemFilter }],
       exports: providers,
     };
