@@ -10,3 +10,14 @@ coverage/
 /data/
 /docs.zip
 .DS_Store
+
+# Keys, certificates and other secrets (the branch CA and LAN TLS keys from M3 must never be committed)
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+# Local databases (hub SQLite files)
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

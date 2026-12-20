@@ -1,6 +1,7 @@
 {
   "name": "restaurant-pos",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Restaurant POS and management platform (Sri Lanka). See docs/README.md and PROJECT_STATUS.md.",
   "packageManager": "pnpm@9.15.0",
   "engines": {
@@ -14,7 +15,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
+    "ci": "pnpm lint && pnpm format:check && pnpm typecheck && turbo run test --force",
     "bootstrap": "node scripts/bootstrap.mjs",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
@@ -25,7 +26,8 @@
     "db:migrate:down": "pnpm --filter @pos/db migrate:down",
     "db:status": "pnpm --filter @pos/db migrate:status",
     "db:seed": "pnpm --filter @pos/db seed",
-    "db:isolation-check": "docker exec -i -e PGPASSWORD=pos_app_dev pos-postgres psql -h localhost -U pos_app -d pos -q -f - < scripts/isolation-check.sql"
+    "db:isolation-check": "docker exec -i -e PGPASSWORD=pos_app_dev pos-postgres psql -h localhost -U pos_app -d pos -q -f - < scripts/isolation-check.sql",
+    "secrets:scan": "sh scripts/secret-scan.sh"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

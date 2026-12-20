@@ -2,6 +2,8 @@
 
 Commercial restaurant POS for Sri Lanka: branch hub (offline-first), POS till, kitchen screens and a cloud back office.
 
+> **Licence:** Copyright (c) 2026 Humaiz Affath. All rights reserved. The code is visible for reference but not licensed for reuse. See [LICENSE](LICENSE).
+
 - Planning and design: [`docs/README.md`](docs/README.md) (decisions in `docs/13-decision-log.md`)
 - Progress and current milestone: [`PROJECT_STATUS.md`](PROJECT_STATUS.md)
 - Milestones and working agreement: [`docs/22-implementation-milestones.md`](docs/22-implementation-milestones.md)
@@ -48,6 +50,10 @@ packages/   shared libraries (contracts, domain, db; later ui, printing, i18n)
 tooling/    repository checks
 docs/       planning, design and decision documents
 ```
+
+## Secrets
+
+Nothing secret is ever committed. `.env` is ignored by git; `.env.example` holds only local-development values, marked as such. Every pull request runs a gitleaks scan of the full history (`pnpm run secrets:scan` runs the same scan locally; needs Docker).
 
 ## Working agreement
 
