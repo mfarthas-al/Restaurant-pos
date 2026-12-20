@@ -27,7 +27,9 @@
     "db:status": "pnpm --filter @pos/db migrate:status",
     "db:seed": "pnpm --filter @pos/db seed",
     "db:isolation-check": "docker exec -i -e PGPASSWORD=pos_app_dev pos-postgres psql -h localhost -U pos_app -d pos -q -f - < scripts/isolation-check.sql",
-    "secrets:scan": "sh scripts/secret-scan.sh"
+    "secrets:scan": "sh scripts/secret-scan.sh",
+    "e2e": "pnpm --filter @pos/backoffice e2e",
+    "backoffice:dev": "pnpm --filter @pos/backoffice dev"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

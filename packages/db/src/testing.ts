@@ -20,12 +20,17 @@ export type TestDb = {
  * Each test file gets its own database, so test files can run in parallel.
  */
 export async function createTestDatabase(
-  options: { migrate?: boolean; migrations?: Migration[] } = {},
+  options: {
+    migrate?: boolean;
+    migrations?: Migration[];
+    /** Fixed name, replaced if it exists (end-to-end runs). */ name?: string;
+  } = {},
 ): Promise<TestDb> {
   loadLocalEnv();
   const serverUrl = requireEnv('DATABASE_ADMIN_URL');
   const appPassword = process.env.POS_APP_DB_PASSWORD || 'pos_app_dev';
-  const name = `pos_test_${randomBytes(6).toString('hex')}`;
+  const name = options.name ?? `pos_test_${randomBytes(6).toString('hex')}`;
+  if (!/^pos_[a-z0-9_]+$/.test(name)) throw new Error(`Not a test database name: ${name}`);
 
   const root = new pg.Client({ connectionString: serverUrl });
   await root.connect();
@@ -37,6 +42,7 @@ export async function createTestDatabase(
     } finally {
       await root.query('select pg_advisory_unlock(727274002)');
     }
+    if (options.name) await root.query(`drop database if exists ${name} with (force)`);
     await root.query(`create database ${name}`);
   } finally {
     await root.end();
