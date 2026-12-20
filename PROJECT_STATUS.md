@@ -88,7 +88,7 @@ Six R1 screens are not drawn and get a one-page wireframe in the milestone that 
 **Single-manager carry-over (DEC-093):** when no second manager is on duty, a manager may carry an item over alone; it is flagged, the owner is notified, and it stays on Needs attention until reviewed (built in M11).
 
 ## M2 · Sign-in, roles and approvals: task list
-Goal (doc 22): back-office sign-in (B-12), users and roles API with the DEC-087 limits, PIN hashing and lockout, approvals where the approver must be a different person (DEC-091, single-manager carry-over DEC-093), every approval and refusal audited, the B-08 Users screen. Each task is a GitHub pull request; it is merged only when CI (secret scan, lint, types, tests) passes on GitHub.
+Goal (doc 22): back-office sign-in (B-12), users and roles API with the DEC-087 limits, PIN hashing and lockout, approvals where the approver must be a different person (DEC-091, single-manager carry-over DEC-093), every approval and refusal audited, the B-08 Users screen. Each task is a GitHub pull request; it is merged only when CI (secret scan, lint, types, tests) passes on GitHub. Pull requests: https://github.com/mfarthas-al/Restaurant-pos/pulls?q=is%3Apr
 
 | Task | Delivers | Branch | Status | Tests |
 |---|---|---|---|---|
