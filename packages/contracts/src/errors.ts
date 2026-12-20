@@ -21,6 +21,12 @@ export const ERROR_CODES = {
   SELF_MANAGEMENT: { status: 403, title: 'You can’t change your own role or account here' },
   LAST_OWNER: { status: 409, title: 'The last owner can’t be removed' },
   PIN_LOCKED: { status: 423, title: 'This PIN is locked' },
+  // Sign-in (B-12)
+  INVALID_CREDENTIALS: { status: 401, title: 'Email or password is not right' },
+  CODE_INVALID: { status: 401, title: 'That code is not right or has expired' },
+  REAUTH_REQUIRED: { status: 403, title: 'Enter your password and a new code first' },
+  TOO_MANY_ATTEMPTS: { status: 429, title: 'Too many tries. Wait a few minutes and try again' },
+  PIN_NOT_RECOGNISED: { status: 401, title: 'PIN not recognised' },
 } as const satisfies Record<string, { status: number; title: string }>;
 
 export type ErrorCode = keyof typeof ERROR_CODES;
