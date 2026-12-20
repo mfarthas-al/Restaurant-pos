@@ -7,9 +7,11 @@ Restaurant POS and management platform for Sri Lanka · Last updated **2026-12-2
 ## Now
 | | |
 |---|---|
-| **Phase** | 3 · Build R1: **M1 · Repo and foundations, presented for approval** |
-| **Waiting on** | Product owner: run the M1 manual check below and approve (DEC-094) |
-| **Next** | M2 · Sign-in, roles and approvals, after M1 is approved |
+| **Phase** | 3 · Build R1: **M1 approved (2026-12-21)**; M2 · Sign-in, roles and approvals next |
+| **Waiting on** | Nothing |
+| **Next** | M2 task list, then M2 task by task through GitHub pull requests |
+| **Repository** | https://github.com/mfarthas-al/Restaurant-pos (public; code visible for reference, not licensed for reuse: see LICENSE) |
+| **CI** | GitHub Actions on every pull request and push to `main`: secret scan (gitleaks, full history) + lint, types, tests |
 | **Working agreement** | Doc 22 §1.1 (DEC-094): task list per milestone, one branch and PR per task with its own tests, no merge without CI green, test-first for money/pricing/line-state/sync, screenshots in each report, the product owner marks milestones done |
 
 ## Phases
@@ -36,7 +38,7 @@ Six R1 screens are not drawn and get a one-page wireframe in the milestone that 
 ## Build milestones (doc 22)
 | M | Name | Status | Tests | Approved on |
 |---|---|---|---|---|
-| M1 | Repo and foundations | **Presented for approval** | 111 passing | — |
+| M1 | Repo and foundations | **Approved** | 115 passing (local and GitHub Actions) | 2026-12-21 |
 | M2 | Sign-in, roles and approvals | Not started | — | — |
 | M3 | Branch hub, sync, pairing, printing (walking skeleton) | Not started | — | — |
 | M4 | Menu, prices and pricing engine | Not started | — | — |
@@ -100,6 +102,14 @@ Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, f
 
 Pull requests: this repository has no GitHub remote yet, so each task is a local branch merged into `main` with a merge commit after `pnpm run ci` passes (doc 22 §1.1 item 2). The GitHub Actions workflow is in the repository and runs the same steps once a remote is added.
 
+### M1 approval (2026-12-21)
+- **Manual check** run by the product owner: bootstrap ends with "Ready"; `pnpm run ci` 111 passed; the isolation check as `pos_app` gives the three expected results.
+- **Before going public:** `.env` and other local/secret files are ignored; gitleaks scanned the full history and found **no secrets** (one finding, an example `Idempotency-Key` value in doc 09, was reviewed and recorded in `.gitleaksignore` as a false positive); the secret scan now runs in CI on every pull request; `.env.example` holds only local-development values marked as such; the dev database is bound to 127.0.0.1. LICENSE added.
+- **Database role (doc 21 §0):** the API and the isolation tests connect as `pos_app`: not a superuser, no BYPASSRLS, owns no tables, member of no other role. The API refuses to start with any other kind of role. Every tenant table has RLS enabled and FORCED. New tests fail if the app role could bypass RLS (role check, ownership, `row_security = off`, disable/no-force RLS, drop policy, `SET ROLE`, create a BYPASSRLS role). The hub does not connect to Postgres (SQLite, DEC-006).
+- **Found by `pnpm turbo run test --force`:** a date-dependent test in the UUIDv7 generator passed on 20 Dec and failed on 21 Dec; the normal run had replayed a cached result. Fixed (each generator has its own clock state), and `pnpm run ci` now always re-runs the tests.
+- **Tests now: 115** (db 39, tooling 23, contracts 23, domain 21, config 4, hub 3, api 2).
+- **GitHub Actions on `main`: green on the first run** (https://github.com/mfarthas-al/Restaurant-pos/actions/runs/50668662626). No difference from the local run caused a failure; GitHub uses Node 22 and Postgres on port 5432, locally Node 24 and port 54320.
+
 ### M1 report (2026-12-20)
 **Built:** all seven tasks above, each on its own branch, merged into `main` only after `pnpm run ci` passed.
 
@@ -142,11 +152,12 @@ In PowerShell, in this folder, with Docker Desktop running:
 ## Where things are
 - Planning and design docs: `docs/` (index in `docs/README.md`).
 - Design canvases: links above (private to the owner's claude.ai account).
-- Code: this folder is the repository (`apps/`, `packages/`, `docs/`); layout per doc 04 §13.
+- Code: this folder is the repository (`apps/`, `packages/`, `docs/`), pushed to https://github.com/mfarthas-al/Restaurant-pos; layout per doc 04 §13.
 
 ## History
 | Date | Change |
 |---|---|
+| 2026-12-21 | Repository made public on GitHub after a secret scan; CI green on GitHub; database role confirmed (doc 21 §0). **M1 approved.** |
 | 2026-12-20 | M1 built (T1–T7 merged, 111 tests passing) and presented for approval. |
 | 2026-12-20 | Package approved (DEC-092) with DEC-093–095. Open items and blockers updated (no client: virtual printer, local hosting, accountant items before M14). M1 task list posted; M1 started. |
 | 2026-12-20 | File created. Phase 2 complete (Groups 3 rev 2 and 4 approved; DEC-091 approver rule and DEC-087 role limits added). Design-to-development package docs 16–22 presented for approval. |
