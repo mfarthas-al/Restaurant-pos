@@ -7,6 +7,8 @@ import { AuthService } from './auth/auth.service';
 import { Sessions } from './auth/sessions';
 import { LoginThrottle } from './auth/throttle';
 import { ProblemFilter } from './infra/errors';
+import { UsersController } from './users/users.controller';
+import { UsersService } from './users/users.service';
 import { API_CONFIG, CLOCK, DB, MAILER, type ApiConfig, type Clock } from './infra/tokens';
 
 export type ApiDeps = { pool: pg.Pool; clock: Clock; mailer: Mailer; config: ApiConfig };
@@ -23,10 +25,11 @@ export class ApiModule {
       Sessions,
       LoginThrottle,
       AuthService,
+      UsersService,
     ];
     return {
       module: ApiModule,
-      controllers: [AuthController],
+      controllers: [AuthController, UsersController],
       providers: [...providers, { provide: APP_FILTER, useClass: ProblemFilter }],
       exports: providers,
     };
