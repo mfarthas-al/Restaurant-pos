@@ -1,0 +1,338 @@
+/* Back-office tokens (doc 17 §1). Colour never stands alone: every status has a word. */
+:root {
+  --ground: #f8fafc;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --radius: 14px;
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --ink-3: #475569;
+  --muted: #64748b;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --selected: #ccfbf1;
+  --selected-row: #f0fdfa;
+  --danger: #b91c1c;
+  --ready-fg: #166534;
+  --ready-bg: #dcfce7;
+  --waiting-fg: #78350f;
+  --waiting-bg: #fef3c7;
+  --problem-fg: #991b1b;
+  --problem-bg: #fee2e2;
+  --info-fg: #1e3a8a;
+  --info-bg: #dbeafe;
+  --neutral-fg: #334155;
+  --neutral-bg: #e2e8f0;
+  font-family:
+    'Inter Variable',
+    Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: var(--ink);
+  background: var(--ground);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+a {
+  color: var(--primary);
+}
+a:hover {
+  color: var(--primary-hover);
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+button:disabled,
+button[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 2px;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+.btn-primary {
+  border: none;
+  background: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+}
+.btn-danger-text {
+  color: var(--danger);
+}
+.btn-link {
+  border: none;
+  background: none;
+  padding: 0;
+  height: auto;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 13px;
+  font-weight: 700;
+}
+.field input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--ink);
+  background: #fff;
+}
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.field .hint {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.field .error {
+  font-size: 13px;
+  color: var(--problem-fg);
+  font-weight: 600;
+}
+
+.alert {
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.alert-problem {
+  background: var(--problem-bg);
+  color: var(--problem-fg);
+}
+.alert-ready {
+  background: var(--ready-bg);
+  color: var(--ready-fg);
+}
+.alert-info {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+.alert-neutral {
+  background: #f1f5f9;
+  border: 1px solid var(--border-strong);
+  color: var(--ink);
+}
+.alert-waiting {
+  background: var(--waiting-bg);
+  color: var(--waiting-fg);
+}
+
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.tag-ready {
+  background: var(--ready-bg);
+  color: var(--ready-fg);
+}
+.tag-waiting {
+  background: var(--waiting-bg);
+  color: var(--waiting-fg);
+}
+.tag-problem {
+  background: var(--problem-bg);
+  color: var(--problem-fg);
+}
+.tag-neutral {
+  background: var(--neutral-bg);
+  color: var(--neutral-fg);
+}
+.tag-info {
+  background: var(--info-bg);
+  color: var(--info-fg);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+/* Sign-in (B-12): centred card */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth-card h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+.auth-card .lead {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-3);
+  line-height: 1.5;
+}
+.eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+/* Shell: 248 px white sidebar */
+.shell {
+  min-height: 100vh;
+  display: flex;
+}
+.sidebar {
+  width: 248px;
+  flex: 0 0 248px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sidebar .group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar .group-title {
+  padding: 0 10px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+}
+.sidebar a,
+.sidebar .plain {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+}
+.sidebar a {
+  color: var(--ink);
+  font-weight: 500;
+}
+.sidebar a[aria-current='page'] {
+  background: var(--selected);
+  color: var(--primary-hover);
+  font-weight: 700;
+}
+.sidebar .plain {
+  color: var(--muted);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 22px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.t {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.t th,
+.t td {
+  padding: 0 10px;
+  height: 46px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  text-align: left;
+}
+.t thead th {
+  height: 36px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-3);
+  background: var(--ground);
+}
+.t tbody tr:last-child td,
+.t tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--neutral-bg);
+}
+.segmented button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.segmented button[aria-pressed='true'] {
+  background: #fff;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

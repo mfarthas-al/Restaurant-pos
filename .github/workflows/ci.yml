@@ -60,3 +60,43 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run ci
+
+  e2e:
+    name: End-to-end (Playwright, back office)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        # Throwaway credentials for this CI job's own database (not secrets).
+        env:
+          POSTGRES_USER: pos_admin
+          POSTGRES_PASSWORD: pos_admin_dev
+          POSTGRES_DB: pos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pos_admin -d pos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_ADMIN_URL: postgres://pos_admin:pos_admin_dev@localhost:5432/pos
+      POS_APP_DB_PASSWORD: pos_app_dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @pos/backoffice exec playwright install --with-deps chromium
+      - run: pnpm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-screenshots-and-traces
+          path: |
+            docs/screenshots/m2
+            data/e2e-results
+          retention-days: 7
