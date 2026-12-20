@@ -104,6 +104,22 @@ export function codeFrom(mail: MemoryMailbox, to: string): string {
   return m[1];
 }
 
+/** Signs in by email (owners complete the code step). */
+export async function signInAs(
+  h: Harness,
+  email: string,
+  password = 'demo-only-password',
+): Promise<Client> {
+  const c = h.client();
+  const r = await c.post('/auth/login', { email, password });
+  if (r.status !== 200) throw new Error(`sign-in ${email}: ${r.status} ${JSON.stringify(r.body)}`);
+  if (r.body.stage === 'mfa') {
+    const v = await c.post('/auth/mfa/verify', { code: codeFrom(h.mail, email) });
+    if (v.status !== 200) throw new Error(`code ${email}: ${v.status}`);
+  }
+  return c;
+}
+
 /** Signs in as a seeded user (owners complete the code step). */
 export async function signIn(
   h: Harness,
