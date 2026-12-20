@@ -7,9 +7,9 @@ Restaurant POS and management platform for Sri Lanka · Last updated **2026-12-2
 ## Now
 | | |
 |---|---|
-| **Phase** | 3 · Build R1: **M1 approved (2026-12-21)**; M2 · Sign-in, roles and approvals next |
+| **Phase** | 3 · Build R1: **M2 · Sign-in, roles and approvals, in progress** (M1 approved 2026-12-21) |
 | **Waiting on** | Nothing |
-| **Next** | M2 task list, then M2 task by task through GitHub pull requests |
+| **Next** | M2 tasks below, one GitHub pull request each |
 | **Repository** | https://github.com/mfarthas-al/Restaurant-pos (public; code visible for reference, not licensed for reuse: see LICENSE) |
 | **CI** | GitHub Actions on every pull request and push to `main`: secret scan (gitleaks, full history) + lint, types, tests |
 | **Working agreement** | Doc 22 §1.1 (DEC-094): task list per milestone, one branch and PR per task with its own tests, no merge without CI green, test-first for money/pricing/line-state/sync, screenshots in each report, the product owner marks milestones done |
@@ -39,7 +39,7 @@ Six R1 screens are not drawn and get a one-page wireframe in the milestone that 
 | M | Name | Status | Tests | Approved on |
 |---|---|---|---|---|
 | M1 | Repo and foundations | **Approved** | 115 passing (local and GitHub Actions) | 2026-12-21 |
-| M2 | Sign-in, roles and approvals | Not started | — | — |
+| M2 | Sign-in, roles and approvals | **In progress** | — | — |
 | M3 | Branch hub, sync, pairing, printing (walking skeleton) | Not started | — | — |
 | M4 | Menu, prices and pricing engine | Not started | — | — |
 | M5 | Counter orders, payments, discounts | Not started | — | — |
@@ -86,6 +86,22 @@ Six R1 screens are not drawn and get a one-page wireframe in the milestone that 
 **Blockers now:** none. **Blockers before M13:** a client, and with them the printer model, UPS and backup medium. **Blockers before M14:** cloud region, accountant and tax answers, confirmed doc 15 settings, V-7, V-13, V-14.
 
 **Single-manager carry-over (DEC-093):** when no second manager is on duty, a manager may carry an item over alone; it is flagged, the owner is notified, and it stays on Needs attention until reviewed (built in M11).
+
+## M2 · Sign-in, roles and approvals: task list
+Goal (doc 22): back-office sign-in (B-12), users and roles API with the DEC-087 limits, PIN hashing and lockout, approvals where the approver must be a different person (DEC-091, single-manager carry-over DEC-093), every approval and refusal audited, the B-08 Users screen. Each task is a GitHub pull request; it is merged only when CI (secret scan, lint, types, tests) passes on GitHub. Pull requests: https://github.com/mfarthas-al/Restaurant-pos/pulls?q=is%3Apr
+
+| Task | Delivers | Branch | Status | Tests |
+|---|---|---|---|---|
+| T1 | Auth building blocks: Argon2id for passwords and PINs, PIN rules (4–6 digits), lockout after the S-10 number of tries, one-time codes (hashed, 10 min, single use), **dev mailbox** (emails written to local files, like the virtual printer, DEC-095); migration 0002: sessions, one-time codes, approvals (requester ≠ approver CHECK), account recovery, last-owner protection | `m2/t1-auth-core` | To do | — |
+| T2 | Domain rules (test-first): who may manage whom (DEC-087), approval decisions (DEC-091 different person, approver rights and limits, DEC-093 single-manager carry-over) | `m2/t2-domain-rules` | To do | — |
+| T3 | Sign-in API: email + password, owners also enter a one-time code; sessions (http-only cookie, idle and absolute expiry); sign-out; password reset by email link; sole-owner PIN reset after re-authentication; `/v1/me`; auth and permission guards running every request in its tenant/branch RLS scope; demo sign-in details in the seed (local only) | `m2/t3-signin-api` | To do | — |
+| T4 | Users and roles API: list, create, reset PIN, unlock, deactivate, reactivate, change role, role matrix; DEC-087 limits and last-owner rule enforced; every change and refusal audited | `m2/t4-users-api` | To do | — |
+| T5 | Approvals API: `POST /v1/auth/override` → single-use token for one action on one target, valid 60 s; refusals (`APPROVER_IS_REQUESTER`, `APPROVER_NO_PERMISSION`, `APPROVER_OVER_LIMIT`) audited; approval records | `m2/t5-approvals-api` | To do | — |
+| T6 | Doc 20 matrix as API tests: every action × role (allowed / needs another person / refused), the requester's own PIN refused for every approval action | `m2/t6-matrix-tests` | To do | — |
+| T7 | Back office web app (`apps/backoffice`: React, Vite, TanStack Router, back-office tokens from doc 17): B-12 sign-in, owner code, password reset, app shell with the G4 sidebar; Playwright set-up | `m2/t7-backoffice-signin` | To do | — |
+| T8 | B-08 Users screen: list, detail panel, reset PIN, unlock, deactivate, role change with the B-08 messages, roles tab; Playwright tests and screenshots next to board B-08 | `m2/t8-users-screen` | To do | — |
+
+Note: the hub-side approval sheet (P-14) uses the same domain rules from T2; its hub endpoint is built in M3/M5, when the hub has users and the till exists.
 
 ## M1 · Repo and foundations: task list
 Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, first database migrations with RLS from migration 1, tenant and branch isolation harness, seed data. M1 has no user-facing screens, so its report has no board screenshots (Playwright is added in M2 with the first screen, B-12 sign-in).
