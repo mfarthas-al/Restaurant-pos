@@ -30,7 +30,7 @@ export function ForgotPasswordPage({ mode = 'reset' }: { mode?: 'reset' | 'recov
             ? 'Support will contact you. They check your identity (business registration and national ID) and send a notice to the registered email and phone. After 48 hours they send a one-time recovery link. Support never sees or sets a PIN.'
             : `If ${email} has a back-office account, a link to choose a new password is on its way. It works for 60 minutes.`}
         </div>
-        <Link to="/sign-in">Back to sign in</Link>
+        <Link to="/signin">Back to sign in</Link>
       </AuthCard>
     );
   }
@@ -67,7 +67,7 @@ export function ForgotPasswordPage({ mode = 'reset' }: { mode?: 'reset' | 'recov
           {recovery ? 'Ask support to recover the account' : 'Send the link'}
         </button>
       </form>
-      <Link to="/sign-in" style={{ fontSize: 14 }}>
+      <Link to="/signin" style={{ fontSize: 14 }}>
         Back to sign in
       </Link>
     </AuthCard>

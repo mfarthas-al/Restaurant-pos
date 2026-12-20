@@ -5,7 +5,7 @@ import { PASSWORD, SHOTS, codeFor, lastMail, signIn } from './helpers';
 test.describe('B-12 sign-in', () => {
   test('a wrong password shows one plain message and clears the password', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page).toHaveURL(/\/signin$/);
     await page.screenshot({ path: join(SHOTS, 'B-12-sign-in.png') });
     await page.getByLabel('Email').fill('kumari@demo.pos.local');
     await page.getByLabel('Password').fill('not the password');
@@ -16,7 +16,7 @@ test.describe('B-12 sign-in', () => {
   });
 
   test('the owner enters the emailed code, then lands in the back office', async ({ page }) => {
-    await page.goto('/sign-in');
+    await page.goto('/signin');
     await page.getByLabel('Email').fill('dilan@demo.pos.local');
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -32,13 +32,13 @@ test.describe('B-12 sign-in', () => {
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByText('All branches')).toBeVisible();
     await page.screenshot({ path: join(SHOTS, 'B-12-signed-in-shell.png') });
-    await expect(page.getByText('Dilan F. · Owner')).toBeVisible();
+    await expect(page.getByText('Dilan F. · Owner', { exact: true })).toBeVisible();
   });
 
   test('forgot password: the same answer for every email, and the emailed link sets a new password', async ({
     page,
   }) => {
-    await page.goto('/sign-in');
+    await page.goto('/signin');
     await page.getByRole('link', { name: 'Forgot password?' }).click();
     await page.getByLabel('Email').fill('kumari@demo.pos.local');
     await page.getByRole('button', { name: 'Send the link' }).click();
@@ -47,7 +47,9 @@ test.describe('B-12 sign-in', () => {
     );
     await page.screenshot({ path: join(SHOTS, 'B-12-reset-sent.png') });
 
-    const link = lastMail('kumari@demo.pos.local').match(/http\S+reset-password#token=[\w-]+/)?.[0];
+    const link = lastMail('kumari@demo.pos.local').match(
+      /http\S+\/signin\/reset#token=[\w-]+/,
+    )?.[0];
     expect(link).toBeTruthy();
     await page.goto(link!);
     await page.getByLabel('New password', { exact: true }).fill('kumari new password');
@@ -63,7 +65,7 @@ test.describe('B-12 sign-in', () => {
     await page.getByRole('button', { name: 'Send the link' }).click();
     await expect(page.getByRole('status')).toBeVisible();
     await page.goto(
-      lastMail('kumari@demo.pos.local').match(/http\S+reset-password#token=[\w-]+/)![0],
+      lastMail('kumari@demo.pos.local').match(/http\S+\/signin\/reset#token=[\w-]+/)![0],
     );
     await page.getByLabel('New password', { exact: true }).fill(PASSWORD);
     await page.getByLabel('New password again').fill(PASSWORD);
@@ -74,8 +76,8 @@ test.describe('B-12 sign-in', () => {
   test('signing out returns to the sign-in screen and the session is gone', async ({ page }) => {
     await signIn(page, 'kumari@demo.pos.local');
     await page.getByRole('button', { name: 'Sign out' }).click();
-    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page).toHaveURL(/\/signin$/);
     await page.goto('/');
-    await expect(page).toHaveURL(/\/sign-in$/);
+    await expect(page).toHaveURL(/\/signin$/);
   });
 });

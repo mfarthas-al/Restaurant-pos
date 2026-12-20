@@ -1,5 +1,3 @@
-import { getRandomValues } from 'node:crypto';
-
 /**
  * UUIDv7 (RFC 9562): 48-bit Unix time in ms, version 7, 12-bit counter, variant, 62 random bits.
  * IDs are generated on the device that creates the record (DEC-010) and sort by creation time.
@@ -25,7 +23,7 @@ export function createUuidV7Generator(): UuidV7Generator {
     lastMs = ms;
 
     const bytes = new Uint8Array(16);
-    getRandomValues(bytes);
+    globalThis.crypto.getRandomValues(bytes);
     bytes[0] = Math.floor(ms / 2 ** 40) & 0xff;
     bytes[1] = Math.floor(ms / 2 ** 32) & 0xff;
     bytes[2] = (ms >>> 24) & 0xff;

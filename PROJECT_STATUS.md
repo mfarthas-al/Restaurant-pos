@@ -1,17 +1,17 @@
 # Project status
 
-Restaurant POS and management platform for Sri Lanka · Last updated **2026-12-20** · Updated by: planning and design sessions
+Restaurant POS and management platform for Sri Lanka · Last updated **2026-12-21** · Updated by: build sessions
 
 > **Update rule.** This file is updated at every approved milestone (doc 22 §1) and at every phase approval. Each update changes "Now", the milestone table, the counts and the open items, and adds one line to the history at the bottom. Doc 13 stays authoritative for decisions; this file only points to them.
 
 ## Now
 | | |
 |---|---|
-| **Phase** | 3 · Build R1: **M2 · Sign-in, roles and approvals, in progress** (M1 approved 2026-12-21) |
-| **Waiting on** | Nothing |
-| **Next** | M2 tasks below, one GitHub pull request each |
+| **Phase** | 3 · Build R1: **M2 · Sign-in, roles and approvals: built, waiting for your manual check** (M1 approved 2026-12-21) |
+| **Waiting on** | Product owner: the M2 manual check below, then approval |
+| **Next** | After approval: the M3 task list (branch hub, sync, pairing, printing) |
 | **Repository** | https://github.com/mfarthas-al/Restaurant-pos (public; code visible for reference, not licensed for reuse: see LICENSE) |
-| **CI** | GitHub Actions on every pull request and push to `main`: secret scan (gitleaks, full history) + lint, types, tests |
+| **CI** | GitHub Actions on every pull request and push: secret scan (gitleaks, full history) + lint, types, tests + end-to-end (Playwright, back office) |
 | **Working agreement** | Doc 22 §1.1 (DEC-094): task list per milestone, one branch and PR per task with its own tests, no merge without CI green, test-first for money/pricing/line-state/sync, screenshots in each report, the product owner marks milestones done |
 
 ## Phases
@@ -39,7 +39,7 @@ Six R1 screens are not drawn and get a one-page wireframe in the milestone that 
 | M | Name | Status | Tests | Approved on |
 |---|---|---|---|---|
 | M1 | Repo and foundations | **Approved** | 115 passing (local and GitHub Actions) | 2026-12-21 |
-| M2 | Sign-in, roles and approvals | **In progress** | — | — |
+| M2 | Sign-in, roles and approvals | **Built; waiting for your manual check** | 226 unit and integration + 10 end-to-end (local and GitHub Actions) | — |
 | M3 | Branch hub, sync, pairing, printing (walking skeleton) | Not started | — | — |
 | M4 | Menu, prices and pricing engine | Not started | — | — |
 | M5 | Counter orders, payments, discounts | Not started | — | — |
@@ -92,16 +92,62 @@ Goal (doc 22): back-office sign-in (B-12), users and roles API with the DEC-087 
 
 | Task | Delivers | Branch | Status | Tests |
 |---|---|---|---|---|
-| T1 | Auth building blocks: Argon2id for passwords and PINs, PIN rules (4–6 digits), lockout after the S-10 number of tries, one-time codes (hashed, 10 min, single use), **dev mailbox** (emails written to local files, like the virtual printer, DEC-095); migration 0002: sessions, one-time codes, approvals (requester ≠ approver CHECK), account recovery, last-owner protection | `m2/t1-auth-core` | Pull request | auth 12, db +13 (0002 rules) |
-| T2 | Domain rules (test-first): who may manage whom (DEC-087), approval decisions (DEC-091 different person, approver rights and limits, DEC-093 single-manager carry-over) | `m2/t2-domain-rules` | Pull request | domain +27 (tests written first) |
-| T3 | Sign-in API: email + password, owners also enter a one-time code; sessions (http-only cookie, idle and absolute expiry); sign-out; password reset by email link; sole-owner PIN reset after re-authentication; `/v1/me`; auth and permission guards running every request in its tenant/branch RLS scope; demo sign-in details in the seed (local only) | `m2/t3-signin-api` | Pull request | api +14 (sign-in flows), db +3 (demo values, settings) |
-| T4 | Users and roles API: list, create, reset PIN, unlock, deactivate, reactivate, change role, role matrix; DEC-087 limits and last-owner rule enforced; every change and refusal audited | `m2/t4-users-api` | Pull request | api +13 (incl. the B-08 manual check, automated) |
-| T5 | Approvals API: `POST /v1/auth/override` → single-use token for one action on one target, valid 60 s; refusals (`APPROVER_IS_REQUESTER`, `APPROVER_NO_PERMISSION`, `APPROVER_OVER_LIMIT`) audited; approval records | `m2/t5-approvals-api` | Pull request | api +7 |
-| T6 | Doc 20 matrix as API tests: every action × role (allowed / needs another person / refused), the requester's own PIN refused for every approval action | `m2/t6-matrix-tests` | Pull request | api +8 (every grant × role; 14 approval actions × 3 requester roles × 4 approver roles; own PIN refused for all) |
-| T7 | Back office web app (`apps/backoffice`: React, Vite, TanStack Router, back-office tokens from doc 17): B-12 sign-in, owner code, password reset, app shell with the G4 sidebar; Playwright set-up | `m2/t7-backoffice-signin` | Pull request | backoffice 4 unit + 4 end-to-end (Playwright) |
-| T8 | B-08 Users screen: list, detail panel, reset PIN, unlock, deactivate, role change with the B-08 messages, roles tab; Playwright tests and screenshots next to board B-08 | `m2/t8-users-screen` | To do | — |
+| T1 | Auth building blocks: Argon2id for passwords and PINs, PIN rules (4–6 digits), lockout after the S-10 number of tries, one-time codes (hashed, 10 min, single use), **dev mailbox** (emails written to local files, like the virtual printer, DEC-095); migration 0002: sessions, one-time codes, approvals (requester ≠ approver CHECK), account recovery, last-owner protection | `m2/t1-auth-core` | Merged (#2) | auth 12, db +13 (0002 rules) |
+| T2 | Domain rules (test-first): who may manage whom (DEC-087), approval decisions (DEC-091 different person, approver rights and limits, DEC-093 single-manager carry-over) | `m2/t2-domain-rules` | Merged (#3) | domain +27 (tests written first) |
+| T3 | Sign-in API: email + password, owners also enter a one-time code; sessions (http-only cookie, idle and absolute expiry); sign-out; password reset by email link; sole-owner PIN reset after re-authentication; `/v1/me`; auth and permission guards running every request in its tenant/branch RLS scope; demo sign-in details in the seed (local only) | `m2/t3-signin-api` | Merged (#4) | api +14 (sign-in flows), db +3 (demo values, settings) |
+| T4 | Users and roles API: list, create, reset PIN, unlock, deactivate, reactivate, change role, role matrix; DEC-087 limits and last-owner rule enforced; every change and refusal audited | `m2/t4-users-api` | Merged (#5) | api +13 (incl. the B-08 manual check, automated) |
+| T5 | Approvals API: `POST /v1/auth/override` → single-use token for one action on one target, valid 60 s; refusals (`APPROVER_IS_REQUESTER`, `APPROVER_NO_PERMISSION`, `APPROVER_OVER_LIMIT`) audited; approval records | `m2/t5-approvals-api` | Merged (#6) | api +7 |
+| T6 | Doc 20 matrix as API tests: every action × role (allowed / needs another person / refused), the requester's own PIN refused for every approval action | `m2/t6-matrix-tests` | Merged (#7) | api +8 (every grant × role; 14 approval actions × 3 requester roles × 4 approver roles; own PIN refused for all) |
+| T7 | Back office web app (`apps/backoffice`: React, Vite, TanStack Router, back-office tokens from doc 17): B-12 sign-in, owner code, password reset, app shell with the G4 sidebar; Playwright set-up | `m2/t7-backoffice-signin` | Merged (#8) | backoffice 4 unit + 4 end-to-end (Playwright) |
+| T8 | B-08 Users screen: list, detail panel, reset PIN, unlock, deactivate, role change with the B-08 messages, roles tab; Playwright tests and screenshots next to board B-08 | `m2/t8-users-screen` | Pull request (#9) | backoffice +3 unit (roles summary from doc 20 and doc 15), +6 end-to-end (the M2 manual check on B-08); api +1 (real entry point starts from .env) |
 
 Note: the hub-side approval sheet (P-14) uses the same domain rules from T2; its hub endpoint is built in M3/M5, when the hub has users and the till exists.
+
+## M2 report (for approval)
+**Tests:** 226 unit and integration tests + 10 end-to-end, all passing locally (`pnpm run ci`, `pnpm run e2e`) and on GitHub Actions for every pull request.
+
+| Package | Tests | What they cover |
+|---|---|---|
+| `@pos/api` | 45 | sign-in, owner code, sessions, password reset, re-authentication; users and roles (DEC-087 limits, last owner); approvals (DEC-091, single use, 60 s); doc 20 matrix for every permission × role and 14 approval actions; the real entry point |
+| `@pos/db` | 55 | migrations 0001–0002, RLS isolation (incl. the app role can't bypass it), auth tables and rules, seed and settings |
+| `@pos/domain` | 48 | who may manage whom, approval decisions, recovery path (written first) |
+| `@pos/tooling` | 29 | workspace rules, docs 18/20 kept in step with the code |
+| `@pos/contracts` | 23 | ids, errors, schemas |
+| `@pos/auth` | 12 | Argon2id, PIN rules, lockout, one-time codes, dev mailbox |
+| `@pos/backoffice` | 7 unit + 10 end-to-end | API client; roles summary; B-12 sign-in, owner code, password reset, sign-out; the B-08 manual check |
+| `@pos/config`, `@pos/hub` | 4, 3 | settings loading; hub health |
+
+**Screenshots** (`docs/screenshots/m2/`, made by the Playwright tests on a fresh seeded database):
+- Board B-08 next to the built screen, in `compare/`: (1) list with Sanduni's locked PIN, (2) after "Unlock and reset PIN", (3) Dilan: "Above what you can manage.", (4) Kumari herself: "This is you.", (5) Roles and limits.
+- More B-08: new user, owner reset confirmation, owner view after deactivate → reactivate.
+- B-12: sign-in, wrong password, owner code, reset link sent, choose a new password, signed-in shell.
+
+**Not done, or done differently**
+- **No staff numbers.** Board B-08 shows "staff no. 034"; the data model has no staff number, so the detail line shows role, branch and email.
+- **Recent history shows back-office events only.** The board's "PIN locked after 5 wrong tries on Till 2" lines come from the till; they appear when the hub sends audit events (M3/M5).
+- **Sidebar hub box** says "Branch hub not paired yet" instead of "Branch hub online" (no hub until M3).
+- **User selection and the Roles tab are not in the address.** Doc 18 lists `/users/:userId` and `/users/roles`; they are panels on `/users` for now. Sign-in routes follow doc 18 (`/signin`, `/signin/reset`, `/signin/recover`, plus `/signin/code` for the owner code).
+- **Shift managers land on a welcome page** (`/welcome`) until reports exist (M12).
+- **Reactivate asks for a new PIN** (board: "reactivated · must choose a new PIN"); the API now clears the PIN on reactivate.
+- **Bug found and fixed:** `pnpm run api:dev` failed with "Missing environment variable DATABASE_URL" because the app module read settings before `.env` was loaded (from T3). Tests used their own setup, so they missed it. Fixed, and a test now starts the real entry point with settings only in `.env`.
+- **Emails are files** (DEC-095): `data/mailbox/` for development, `data/e2e-mailbox/` for the end-to-end tests.
+- The hub-side approval sheet (P-14) comes in M3/M5 with the till; it uses the same rules (T2).
+
+### M2 manual check (doc 22)
+In PowerShell, in this folder, with Docker Desktop running. Demo password for every back-office user: `demo-only-password` (local only).
+1. `pnpm install`, then `pnpm run bootstrap`: ends with "Ready" (adds the demo sign-in values to your existing database).
+2. In one terminal `pnpm run api:dev`; in a second terminal `pnpm run backoffice:dev`. Open http://127.0.0.1:5173.
+3. Sign in as **kumari@demo.pos.local**. You land on Users and roles, with Sanduni W. selected: "PIN locked after 5 wrong tries".
+4. Click **Unlock and reset PIN**: Sanduni shows "Choosing new PIN", and Recent shows "PIN reset by Kumari P.".
+5. Click **Dilan F.**: "Above what you can manage." and no buttons. Click **Kumari P.**: "This is you." and no buttons.
+6. Click **Nimal P.**, then **Shift manager**: his role changes. "Branch manager" and "Owner" are greyed out (hover: "Only an owner can give this role").
+7. Open **Roles and limits** and compare with board B-08 (the limits come from branch settings).
+8. **Sign out**, then sign in as **dilan@demo.pos.local**. Get the six-digit code from the newest file in `data/mailbox/` (its name contains dilan) and enter it.
+9. Click **Kumari P.**, then **Reset PIN** → **Reset PIN** in the dialog: Kumari shows "Choosing new PIN".
+10. Optional: `pnpm run e2e` runs all of this automatically on a separate database and rewrites the screenshots.
+11. Stop the two servers with Ctrl+C.
+
+To start again from the seeded states: `pnpm run db:reset`, then `pnpm run bootstrap` (this deletes the local database).
 
 ## M1 · Repo and foundations: task list
 Goal (doc 22): monorepo, CI, local environment, contracts and domain packages, first database migrations with RLS from migration 1, tenant and branch isolation harness, seed data. M1 has no user-facing screens, so its report has no board screenshots (Playwright is added in M2 with the first screen, B-12 sign-in).
@@ -173,6 +219,7 @@ In PowerShell, in this folder, with Docker Desktop running:
 ## History
 | Date | Change |
 |---|---|
+| 2026-12-21 | M2 built (T1–T8, pull requests #1–#9 with CI green on GitHub; 226 tests + 10 end-to-end) and presented for approval with screenshots next to board B-08. |
 | 2026-12-21 | Repository made public on GitHub after a secret scan; CI green on GitHub; database role confirmed (doc 21 §0). **M1 approved.** |
 | 2026-12-20 | M1 built (T1–T7 merged, 111 tests passing) and presented for approval. |
 | 2026-12-20 | Package approved (DEC-092) with DEC-093–095. Open items and blockers updated (no client: virtual printer, local hosting, accountant items before M14). M1 task list posted; M1 started. |

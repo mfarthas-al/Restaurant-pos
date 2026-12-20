@@ -4,19 +4,31 @@ import {
   createRoute,
   createRouter,
   redirect,
+  useRouterState,
 } from '@tanstack/react-router';
 import { CodePage } from './pages/Code';
 import { ForgotPasswordPage } from './pages/ForgotPassword';
 import { ResetPasswordPage } from './pages/ResetPassword';
 import { SignInPage } from './pages/SignIn';
+import { UsersPage } from './pages/Users';
 import { WelcomePage } from './pages/Welcome';
 import { session } from './session';
+
+/** /signin/reset asks for the email; the emailed link adds #token=… and the same address sets the new password. */
+function ResetRoute() {
+  const hash = useRouterState({ select: (st) => st.location.hash });
+  return new URLSearchParams(hash.replace(/^#/, '')).get('token') ? (
+    <ResetPasswordPage key={hash} />
+  ) : (
+    <ForgotPasswordPage />
+  );
+}
 
 const root = createRootRoute({ component: () => <Outlet /> });
 
 /** Screens for signed-in users only. */
 const requireSignIn = () => {
-  if (!session.me) throw redirect({ to: '/sign-in' });
+  if (!session.me) throw redirect({ to: '/signin' });
 };
 /** Sign-in screens are skipped when already signed in. */
 const skipWhenSignedIn = () => {
@@ -28,35 +40,40 @@ const index = createRoute({
   path: '/',
   beforeLoad: () => {
     requireSignIn();
-    throw redirect({ to: '/welcome' }); // T8: users.manage → /users
+    throw redirect({ to: session.can('users.manage') ? '/users' : '/welcome' });
   },
 });
 const signIn = createRoute({
   getParentRoute: () => root,
-  path: '/sign-in',
+  path: '/signin',
   beforeLoad: skipWhenSignedIn,
   component: SignInPage,
 });
 const code = createRoute({
   getParentRoute: () => root,
-  path: '/sign-in/code',
+  path: '/signin/code',
   beforeLoad: skipWhenSignedIn,
   component: CodePage,
 });
 const forgot = createRoute({
   getParentRoute: () => root,
-  path: '/forgot-password',
-  component: () => <ForgotPasswordPage />,
+  path: '/signin/reset',
+  // The emailed link carries the token in the fragment: /signin/reset#token=… (doc 18).
+  component: ResetRoute,
 });
 const recovery = createRoute({
   getParentRoute: () => root,
-  path: '/recovery',
+  path: '/signin/recover',
   component: () => <ForgotPasswordPage mode="recovery" />,
 });
-const reset = createRoute({
+const users = createRoute({
   getParentRoute: () => root,
-  path: '/reset-password',
-  component: ResetPasswordPage,
+  path: '/users',
+  beforeLoad: () => {
+    requireSignIn();
+    if (!session.can('users.manage')) throw redirect({ to: '/welcome' });
+  },
+  component: UsersPage,
 });
 const welcome = createRoute({
   getParentRoute: () => root,
@@ -72,12 +89,11 @@ export const routes = {
   code,
   forgot,
   recovery,
-  reset,
   welcome,
   requireSignIn,
 };
 
 export function buildRouter(extra: ReturnType<typeof createRoute>[] = []) {
-  const tree = root.addChildren([index, signIn, code, forgot, recovery, reset, welcome, ...extra]);
+  const tree = root.addChildren([index, signIn, code, forgot, recovery, welcome, users, ...extra]);
   return createRouter({ routeTree: tree, defaultPreload: false });
 }

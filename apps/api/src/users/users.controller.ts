@@ -21,7 +21,7 @@ import type { Request } from 'express';
 import { Sessions } from '../auth/sessions';
 import { ApiError } from '../infra/errors';
 import { parseBody } from '../infra/http';
-import { UsersService, type RoleMatrix } from './users.service';
+import { UsersService, type RoleMatrix, type UserDetail } from './users.service';
 
 function id(raw: string): string {
   if (!Uuid.safeParse(raw).success) throw new ApiError('NOT_FOUND');
@@ -45,7 +45,7 @@ export class UsersController {
   }
 
   @Get('users/:id')
-  async get(@Req() req: Request, @Param('id') userId: string): Promise<UserRow> {
+  async get(@Req() req: Request, @Param('id') userId: string): Promise<UserDetail> {
     const ctx = await this.sessions.require(req);
     return this.users.get(ctx, id(userId));
   }
@@ -57,7 +57,7 @@ export class UsersController {
 
   @Post('users')
   @HttpCode(201)
-  async create(@Req() req: Request, @Body() body: unknown): Promise<UserRow> {
+  async create(@Req() req: Request, @Body() body: unknown): Promise<UserDetail> {
     requireJson(req);
     const input = parseBody(CreateUserRequest, body);
     return this.users.create(await this.sessions.require(req), input);
@@ -68,7 +68,7 @@ export class UsersController {
     @Req() req: Request,
     @Param('id') userId: string,
     @Body() body: unknown,
-  ): Promise<UserRow> {
+  ): Promise<UserDetail> {
     requireJson(req);
     const { role, branchId } = parseBody(ChangeRoleRequest, body);
     return this.users.changeRole(await this.sessions.require(req), id(userId), role, branchId);
@@ -81,7 +81,7 @@ export class UsersController {
     @Param('id') userId: string,
     @Param('action') action: string,
     @Body() body: unknown,
-  ): Promise<UserRow> {
+  ): Promise<UserDetail> {
     requireJson(req);
     const map = {
       'reset-pin': 'reset_pin',
