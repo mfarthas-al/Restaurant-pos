@@ -1,0 +1,12 @@
+drop trigger if exists user_role_assignment_keeps_owner on user_role_assignment;
+drop trigger if exists app_user_keeps_owner on app_user;
+drop function if exists auth_password_reset_lookup(text);
+drop function if exists auth_session_lookup(text);
+drop function if exists auth_login_lookup(text);
+drop function if exists ensure_tenant_keeps_owner();
+drop table if exists account_recovery;
+drop table if exists override_token;
+drop table if exists approval;
+drop table if exists password_reset;
+drop table if exists one_time_code;
+drop table if exists auth_session;

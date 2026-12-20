@@ -51,6 +51,10 @@ tooling/    repository checks
 docs/       planning, design and decision documents
 ```
 
+## Development stand-ins (DEC-095)
+
+There is no client yet, so outside services are replaced by local stand-ins: emails (sign-in codes, password reset links) are written as text files to `data/mailbox/`, and printing goes to the virtual printer (from M3). Nothing leaves the PC.
+
 ## Secrets
 
 Nothing secret is ever committed. `.env` is ignored by git; `.env.example` holds only local-development values, marked as such. Every pull request runs a gitleaks scan of the full history (`pnpm run secrets:scan` runs the same scan locally; needs Docker).
