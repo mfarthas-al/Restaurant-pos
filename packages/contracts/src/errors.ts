@@ -11,6 +11,7 @@ export const ERROR_CODES = {
     status: 422,
     title: 'This request key was already used for a different request',
   },
+  INTERNAL_ERROR: { status: 500, title: 'Something went wrong on our side' },
   TENANT_SCOPE_MISSING: { status: 500, title: 'No tenant scope was set for this request' },
   // Approvals (DEC-091)
   APPROVER_IS_REQUESTER: { status: 403, title: 'A different manager must approve' },

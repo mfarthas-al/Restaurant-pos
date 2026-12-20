@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { hashPassword, hashPin } from '@pos/auth';
 import {
   GRANTS,
   PERMISSIONS,
@@ -8,6 +9,7 @@ import {
   uuidv7,
   type RoleCode,
 } from '@pos/contracts';
+import { DEMO_PASSWORD, DEMO_PINS } from './demo-credentials';
 import { SEED } from './ids';
 import { SETTINGS_REGISTER } from './settings-register';
 import { EXAMPLE_SETTING_VALUES } from './settings-values';
@@ -20,6 +22,8 @@ import { EXAMPLE_SETTING_VALUES } from './settings-values';
 
 type SeedUser = {
   id: string;
+  /** Key into DEMO_PINS. */
+  key?: string;
   name: string;
   role: RoleCode;
   email?: string;
@@ -31,6 +35,7 @@ type SeedUser = {
 const DEMO_USERS: SeedUser[] = [
   {
     id: SEED.users.dilan,
+    key: 'dilan',
     name: 'Dilan F.',
     role: 'owner',
     email: 'dilan@demo.pos.local',
@@ -38,15 +43,23 @@ const DEMO_USERS: SeedUser[] = [
   },
   {
     id: SEED.users.kumari,
+    key: 'kumari',
     name: 'Kumari P.',
     role: 'branch_manager',
     email: 'kumari@demo.pos.local',
     branch: 'nugegoda',
   },
-  { id: SEED.users.ruwan, name: 'Ruwan S.', role: 'shift_manager', branch: 'nugegoda' },
-  { id: SEED.users.nimal, name: 'Nimal P.', role: 'cashier', branch: 'nugegoda' },
+  {
+    id: SEED.users.ruwan,
+    key: 'ruwan',
+    name: 'Ruwan S.',
+    role: 'shift_manager',
+    branch: 'nugegoda',
+  },
+  { id: SEED.users.nimal, key: 'nimal', name: 'Nimal P.', role: 'cashier', branch: 'nugegoda' },
   {
     id: SEED.users.sanduni,
+    key: 'sanduni',
     name: 'Sanduni W.',
     role: 'cashier',
     state: 'locked',
@@ -54,6 +67,7 @@ const DEMO_USERS: SeedUser[] = [
   },
   {
     id: SEED.users.ishara,
+    key: 'ishara',
     name: 'Ishara M.',
     role: 'cashier',
     state: 'new_pin',
@@ -61,6 +75,7 @@ const DEMO_USERS: SeedUser[] = [
   },
   {
     id: SEED.users.tharindu,
+    key: 'tharindu',
     name: 'Tharindu K.',
     role: 'cashier',
     state: 'inactive',
@@ -114,7 +129,6 @@ async function ensureUser(
   roleIds: Record<RoleCode, string>,
   u: SeedUser,
 ): Promise<void> {
-  // PINs and passwords are set in M2 (Argon2id, DEC-019); the sample users have none yet.
   await c.query(
     `insert into app_user (id, tenant_id, display_name, email, pin_must_change, pin_failed_attempts, pin_locked_at, deactivated_at)
      values ($1, $2, $3, $4, $5, $6, $7, $8) on conflict (id) do nothing`,
@@ -129,6 +143,21 @@ async function ensureUser(
       u.state === 'inactive' ? new Date('2026-12-01T09:00:00+05:30') : null,
     ],
   );
+  // Local demo sign-in values (Argon2id, DEC-019). Only set when missing, so changes made while
+  // testing are kept when the seed runs again.
+  const pin = u.key ? DEMO_PINS[u.key] : undefined;
+  if (pin) {
+    await c.query(
+      `update app_user set pin_hash = $2, pin_set_at = '2026-12-20T09:00:00+05:30' where id = $1 and pin_hash is null`,
+      [u.id, await hashPin(pin)],
+    );
+  }
+  if (u.email) {
+    await c.query(
+      `update app_user set password_hash = $2 where id = $1 and password_hash is null`,
+      [u.id, await hashPassword(DEMO_PASSWORD)],
+    );
+  }
   const exists = await c.query('select 1 from user_role_assignment where user_id = $1', [u.id]);
   if (exists.rowCount === 0) {
     await c.query(

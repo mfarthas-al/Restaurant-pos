@@ -5,7 +5,8 @@
   "description": "Cloud database: SQL migrations (up/down), RLS policies, Drizzle schema, test database helpers (doc 05, doc 21).",
   "exports": {
     ".": "./src/index.ts",
-    "./testing": "./src/testing.ts"
+    "./testing": "./src/testing.ts",
+    "./seed": "./src/seed/index.ts"
   },
   "scripts": {
     "migrate": "tsx src/cli.ts up",
@@ -16,6 +17,7 @@
     "seed": "tsx src/seed/cli.ts"
   },
   "dependencies": {
+    "@pos/auth": "workspace:^",
     "@pos/config": "workspace:^",
     "@pos/contracts": "workspace:^",
     "drizzle-orm": "^0.45.4",

@@ -7,6 +7,9 @@ import { createTestDatabase, type TestDb } from '../testing';
 import { SEED } from './ids';
 import { seed } from './seed';
 import { SETTINGS_REGISTER } from './settings-register';
+import { verifySecret } from '@pos/auth';
+import { discountApprovalLimits, pinAttemptLimit, readSettings } from '../settings';
+import { DEMO_PASSWORD, DEMO_PINS } from './demo-credentials';
 
 const count = async (db: TestDb, sql: string, params: unknown[] = []) =>
   (await db.admin.query<{ n: number }>(`select count(*)::int as n from ${sql}`, params)).rows[0]?.n;
@@ -121,6 +124,68 @@ describe('seed (sample data)', () => {
     expect(demo).toHaveLength(7);
     expect(demo).not.toContain('Other Owner');
     expect(await names(SEED.otherTenant)).toEqual(['Other Owner']);
+  });
+});
+
+describe('demo sign-in values and settings (M2, local only)', () => {
+  let db: TestDb;
+  beforeAll(async () => {
+    db = await createTestDatabase();
+    const c = await db.admin.connect();
+    try {
+      await seed(c);
+    } finally {
+      c.release();
+    }
+  });
+  afterAll(async () => {
+    await db?.drop();
+  });
+
+  it('gives the sample users Argon2id PINs and the back-office users a password', async () => {
+    const { rows } = await db.admin.query<{
+      id: string;
+      pin_hash: string | null;
+      password_hash: string | null;
+    }>('select id, pin_hash, password_hash from app_user where tenant_id = $1', [SEED.demoTenant]);
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    expect(await verifySecret(byId.get(SEED.users.kumari)?.pin_hash, DEMO_PINS.kumari!)).toBe(true);
+    expect(await verifySecret(byId.get(SEED.users.kumari)?.password_hash, DEMO_PASSWORD)).toBe(
+      true,
+    );
+    expect(byId.get(SEED.users.nimal)?.password_hash).toBeNull(); // POS-only staff need just a PIN
+    expect(byId.get(SEED.users.ishara)?.pin_hash).toBeNull(); // chooses a new PIN
+  });
+
+  it('keeps changed values when the seed runs again', async () => {
+    await db.admin.query(
+      `update app_user set pin_hash = null, pin_must_change = true where id = $1`,
+      [SEED.users.nimal],
+    );
+    const c = await db.admin.connect();
+    try {
+      await seed(c);
+    } finally {
+      c.release();
+    }
+    const { rows } = await db.admin.query('select pin_hash from app_user where id = $1', [
+      SEED.users.nimal,
+    ]);
+    // pin_hash is filled again only because it was empty; a changed hash would have been kept
+    expect(rows[0]?.pin_hash).toMatch(/^\$argon2id\$/);
+  });
+
+  it('reads S-10 and S-01 from the settings version, never from code', async () => {
+    await withScope(db.app, { tenantId: SEED.demoTenant }, async (c) => {
+      const s = await readSettings(c, { branchId: SEED.nugegoda });
+      expect(pinAttemptLimit(s)).toBe(5);
+      expect(discountApprovalLimits(s)).toEqual({
+        shift_manager: 20,
+        branch_manager: 50,
+        owner: 100,
+      });
+    });
+    expect(() => pinAttemptLimit(null)).toThrow(/S-10/);
   });
 });
 
